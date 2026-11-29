@@ -3,13 +3,14 @@
 	<name>RimWard – Hospital for Profit (Anesthesia Not Included)</name>
 	<author>juliusberger00</author>
 	<packageId>juliusberger.rimward</packageId>
-	<modVersion>2.0.0</modVersion>
+	<modVersion>2.1.0</modVersion>
 	<supportedVersions>
 		<li>1.6</li>
 		<li>1.7</li>
 	</supportedVersions>
 	<description>Run a hospital for strangers. Lay down medical beds and injured or sick people from other factions arrive by drop pod; your doctors treat them and they pay in silver when they leave.
 
+- Emergency rescue: the nearest fit doctor carries downed pawns to a bed and tends them at once, whatever the work priorities say.
 - Wounds, diseases and operations your colony can actually do; a letter asks first before an operation uses your stock.
 - One itemised invoice: the Bill column, the offer letter and the silver paid always match.
 - Nobody gets stuck: dismissed patients leave, impossible operations end with a letter, a maximum stay.

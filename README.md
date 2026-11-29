@@ -71,6 +71,13 @@ Tribal factions dislike glitterworld medicine, modern ones dislike herbs. Patien
 (never anything that kills them or sends them berserk). They keep their faction's own xenotype; hemogen and deathrest xenotypes are
 not sent unless you allow them.
 
+**Emergency rescue (2.1).** When a pawn goes down, the nearest fit doctor (anyone with Doctor work on, whatever the priority) drops a casual job and carries them to a bed;
+a patient who would bleed out on the way is tended where they lie first, and tended again right after the tuck-in. Colonists, slaves, guests, allies, hospital patients and
+prisoners (to a prison bed) are covered by default; capturing downed enemies and colony animals are opt-in. Operations, rescues, tending and your orders are not interrupted
+(critical cases may, by setting), sleeping doctors are woken only for critical cases (default: bleeding out within 18 hours), drafted colonists stay on the line, nobody is sent
+while an enemy is within 25 cells. The best medical bed is used, the nearest one for urgent cases. One hospital bed is kept free for colonists (0 to 3). With no bed the wounds are
+tended where they lie, or nobody acts (setting). Own settings area "Emergency rescue"; off means vanilla.
+
 **Mass casualty events** (opt-in per save): a pandemic, raid, crash or fire sends a group of patients, at most as many as you have free
 patient beds. No triage letter.
 

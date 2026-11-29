@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0 (2026-11-29)
+- New: emergency rescue. Downed colonists and slaves, guests, allies, hospital patients and prisoners are no longer left to vanilla's rescue, which waits for a doctor with nothing better to do. The nearest fit doctor (anyone with Doctor work on, whatever the priority) carries them to a bed at once.
+- A patient who would bleed out before the carry is finished is tended where they lie first, then carried. Once in bed, the nearest free doctor tends them right away.
+- Doctors drop casual jobs for it. Operations, rescues, tending and orders you gave are not interrupted (a critical case may interrupt your orders with the setting "All but surgery"); a critical case (bleeding out within 18 hours by default) also wakes sleeping doctors. Drafted colonists stay on the line, and doctors who are bleeding, groggy or on fire are not sent.
+- No rescue while an enemy is within 25 cells; it starts the moment the enemy is gone. Prisoners go to a prison bed when the room is secure. Capturing downed enemies and rescuing colony animals are off by default.
+- Beds: the best medical bed, the nearest one for urgent cases. One hospital bed is kept free for colonists: patient arrivals and offers leave it empty (setting 0 to 3, never more than half of the beds). With no free bed the wounds are tended where they lie and a message says so, or nobody touches them (setting).
+- New area "Emergency rescue" in the settings, on by default, with settings for who is rescued, what doctors drop, how many answer at once, the danger distance and the critical time. Switched off, the game behaves as vanilla.
+- The Hospital tab and the offer letters count a bed kept for colonists as not free for patients, and say so.
+- Nothing is added to the save: removing RimWard needs no extra step.
+
 ## 2.0.0 (2026-11-25)
 
 - **Needs JB Framework** (a new required mod, same author; Harmony as before), on RimWorld 1.7 and 1.6. RimWorld 1.6 gets the same 2.0 version; Prepatcher is no longer listed.
