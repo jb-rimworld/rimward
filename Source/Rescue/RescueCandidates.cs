@@ -73,7 +73,28 @@ namespace RimWard
             if (!s.RescueLeaveArea && patient.IsForbidden(c)) return false;
             if (ModsConfig.BiotechActive && c.Deathresting) return false;
             if (c.jobs == null || c.CurJob != null && c.CurJob.targetA.Thing == patient) return false;
+            if (NeedsCareThemselves(c)) return false;
             return true;
+        }
+
+        /// <summary>The doctor is burning or stands next to fire: whatever job they have, they are busy staying alive.</summary>
+        private static bool InDanger(Pawn d)
+        {
+            if (d.IsBurning()) return true;
+            Map m = d.Map;
+            if (m == null || !d.Position.InBounds(m)) return false;
+            return d.Position.GetFirstThing<Fire>(m) != null || Find.TickManager.TicksGame - d.mindState.lastHarmTick < 120;
+        }
+
+        /// <summary>
+        /// A bleeding, groggy or bedridden colonist is a patient, not a doctor (vanilla's think tree keeps them in bed too). Lenient on
+        /// purpose: a tended or tiny wound does not disqualify anybody who is up and about.
+        /// </summary>
+        internal static bool NeedsCareThemselves(Pawn c)
+        {
+            if (c.health.hediffSet.BleedRateTotal > 0.01f) return true;
+            if (c.health.capacities.GetLevel(PawnCapacityDefOf.Consciousness) < 0.8f) return true;
+            return c.InBed() && HealthAIUtility.ShouldSeekMedicalRest(c);
         }
 
         /// <summary>
@@ -85,8 +106,10 @@ namespace RimWard
         {
             penalty = 0;
             Job cj = d.CurJob;
-            if (cj == null || cj.def.isIdle || d.mindState.IsIdle) return true;
+            if (cj == null) return !InDanger(d);
             JobDef jd = cj.def;
+            // fleeing and fighting jobs are "idle" in the job defs, but a doctor running from fire or raiders is the last one to send back
+            if (jd == JobDefOf.Flee || jd == JobDefOf.FleeAndCower || jd == JobDefOf.FleeAndCowerShort || jd == JobDefOf.Wait_Combat) return false;
             if (jd == JobDefOf.Rescue || jd == JobDefOf.TakeWoundedPrisonerToBed || jd == JobDefOf.Capture || jd == JobDefOf.TendPatient
                 || jd == JobDefOf.EscortPrisonerToBed || jd == JobDefOf.Arrest || jd == JobDefOf.Wait_Downed) return false;
             if (cj.bill is Bill_Medical || (cj.bill?.recipe?.IsSurgery ?? false)) return false;
@@ -95,6 +118,7 @@ namespace RimWard
             if (jd.defName == "BeatFire" || jd.defName == "Firefight") return false;
             Lord lord = d.GetLord();
             if (lord != null && (lord.LordJob is LordJob_Ritual || lord.LordJob is LordJob_VoluntarilyJoinable)) return false;
+            if (jd.isIdle || d.mindState.IsIdle) return !InDanger(d);                           // free: Wait, wandering, standing about (after all the never-interrupt checks)
             if (!d.Awake())
             {
                 if (!critical || !s.RescueWake) return false;

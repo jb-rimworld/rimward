@@ -141,7 +141,7 @@
     <RimWard.Msg.DiedFault>{0} died in your care. Goodwill {1} with {2}.</RimWard.Msg.DiedFault>
     <RimWard.Msg.Refused>{0} is refused from now on.</RimWard.Msg.Refused>
     <RimWard.Msg.LeftDespiteDanger>{0} waited long enough for the danger to pass ({1}) and leaves anyway.</RimWard.Msg.LeftDespiteDanger>
-    <RimWard.Offer.NoBed>No free patient bed. The offer stays open until it expires.</RimWard.Offer.NoBed>
+    <RimWard.Offer.NoBed>No free patient bed (beds kept free for emergencies do not count). The offer stays open until it expires.</RimWard.Offer.NoBed>
     <RimWard.Offer.UsesStock>Uses from your stock: {0} (worth {1}). The patient pays for it.</RimWard.Offer.UsesStock>
     <RimWard.Impossible.Label>Treatment impossible: {0}</RimWard.Impossible.Label>
     <RimWard.Impossible.Text>{0} is waiting for "{1}", which cannot be done: {2}.

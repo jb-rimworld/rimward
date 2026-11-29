@@ -108,7 +108,7 @@
     <!-- Anfragen -->
     <RimWard.Tab.InboxMode>Aufnahmemodus: {0} (Mod-Einstellungen, Patientenaufnahme).</RimWard.Tab.InboxMode>
     <RimWard.Tab.InboxEmpty>Niemand wartet auf eine Antwort.</RimWard.Tab.InboxEmpty>
-    <RimWard.Tab.InboxFull>Alle Patientenbetten sind belegt: Annehmen geht wieder, sobald ein Bett frei ist. Unbeantwortete Anfragen verfallen ohne Nachteil.</RimWard.Tab.InboxFull>
+    <RimWard.Tab.InboxFull>Alle Patientenbetten sind belegt oder für Notfälle freigehalten: Annehmen geht wieder, sobald ein Bett frei ist. Unbeantwortete Anfragen verfallen ohne Nachteil.</RimWard.Tab.InboxFull>
     <RimWard.Tab.OfferPod>kommt per Kapsel</RimWard.Tab.OfferPod>
     <RimWard.Tab.OfferAmbient>ist schon auf deiner Karte</RimWard.Tab.OfferAmbient>
     <RimWard.Tab.OfferFacts>{0} · {1} · erwartete Zahlung {2} · verfällt in {3}</RimWard.Tab.OfferFacts>

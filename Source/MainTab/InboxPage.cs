@@ -30,6 +30,9 @@ namespace RimWard.MainTab
             return inv;
         }
 
+        /// <summary>The beds Accept can really use: free beds minus the ones kept for emergencies (the same number ResolveOffer and the arrivals use).</summary>
+        internal static int FreeBeds(HospitalMap comp) => comp.FreeForIntake();
+
         public static void Draw(Rect r, Map map)
         {
             HospitalMap comp = HospitalMap.For(map);
@@ -42,7 +45,7 @@ namespace RimWard.MainTab
                 string mode = "RimWard.Tab.InboxMode".Translate(Settings.EnumLabel(HospitalMod.Settings.Intake));
                 y += KitStyle.Paragraph(0f, y, w, mode, RwUI.Grey, GameFont.Small) + 8f;
                 if (offers.Count == 0) y += KitStyle.Paragraph(0f, y, w, "RimWard.Tab.InboxEmpty".Translate(), RwUI.DimGrey) + 6f;
-                int free = Mathf.Max(0, comp.FreeMedicalBeds());
+                int free = FreeBeds(comp);
                 if (offers.Count > 0 && free == 0) y += KitStyle.Paragraph(0f, y, w, "RimWard.Tab.InboxFull".Translate(), RwUI.Warn) + 6f;
                 foreach (PatientOffer o in offers) y = OfferRow(y, w, comp, o, free > 0);
             }

@@ -88,7 +88,7 @@
   <RimWard.Setting.rw.rescue.animals.Desc>Downed animals of your colony are rescued and tended too.</RimWard.Setting.rw.rescue.animals.Desc>
   <RimWard.SettingCat.Doctors>Doctors</RimWard.SettingCat.Doctors>
   <RimWard.Setting.rw.rescue.interrupt>What doctors drop for a rescue</RimWard.Setting.rw.rescue.interrupt>
-  <RimWard.Setting.rw.rescue.interrupt.Desc>Idle only: nobody is interrupted. Casual (default): everything but operations, rescues and tending, orders you gave and sleep. All but surgery: also orders you gave, when the case is critical.</RimWard.Setting.rw.rescue.interrupt.Desc>
+  <RimWard.Setting.rw.rescue.interrupt.Desc>Idle only: only idle doctors, except for critical cases, which still pull casual jobs. Casual (default): everything but operations, rescues and tending, orders you gave and sleep. All but surgery: also orders you gave, when the case is critical.</RimWard.Setting.rw.rescue.interrupt.Desc>
   <RimWard.Setting.rw.rescue.drafted>Drafted colonists answer too</RimWard.Setting.rw.rescue.drafted>
   <RimWard.Setting.rw.rescue.drafted.Desc>Off: a drafted colonist stays on the line.</RimWard.Setting.rw.rescue.drafted.Desc>
   <RimWard.Setting.rw.rescue.wake>Wake sleeping doctors for critical cases</RimWard.Setting.rw.rescue.wake>

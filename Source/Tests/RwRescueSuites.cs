@@ -357,11 +357,10 @@ namespace RimWard.Tests
             Pawn doc = RescueT.Doctor(map, RescueT.At(map, 8, 0), 2, (WorkTypeDefOf.Hauling, 1));
             var docs = new[] { doc };
             RwT.K.Set(Keys.RescueInterrupt, (float)(int)RescueInterrupt.IdleOnly);
-            Pawn v = RescueT.Victim(map, RescueT.At(map, -4, 3), 0);
-            yield return 5;
             int w = 0;
-            while (!RescueT.Hauling(doc) && w < 400) { yield return 20; w += 20; }
+            while (!RescueT.Hauling(doc) && w < 400) { yield return 20; w += 20; }       // the victim only after that: a doctor who has not picked a job yet is idle and would go at once
             t.Check(RescueT.Hauling(doc), "the doctor is hauling (" + doc.CurJobDef?.defName + ")");
+            Pawn v = RescueT.Victim(map, RescueT.At(map, -4, 3), 0);
             yield return 200;
             t.Check(RescueT.Handler(docs, v) == null && RescueT.Hauling(doc), "idle only: the hauling doctor is not pulled off");
             RwT.K.Set(Keys.RescueInterrupt, (float)(int)RescueInterrupt.Casual);

@@ -141,7 +141,7 @@
     <RimWard.Msg.DiedFault>{0} ist in deiner Obhut verstorben. Ruf {1} bei {2}.</RimWard.Msg.DiedFault>
     <RimWard.Msg.Refused>{0} wird ab jetzt abgelehnt.</RimWard.Msg.Refused>
     <RimWard.Msg.LeftDespiteDanger>{0} hat lange genug gewartet, dass die Gefahr vorbeigeht ({1}), und geht trotzdem.</RimWard.Msg.LeftDespiteDanger>
-    <RimWard.Offer.NoBed>Kein freies Patientenbett. Das Angebot bleibt offen, bis es abläuft.</RimWard.Offer.NoBed>
+    <RimWard.Offer.NoBed>Kein freies Patientenbett (für Notfälle freigehaltene zählen nicht). Das Angebot bleibt offen, bis es abläuft.</RimWard.Offer.NoBed>
     <RimWard.Offer.UsesStock>Verbraucht aus deinem Lager: {0} (Wert {1}). Der Patient bezahlt es.</RimWard.Offer.UsesStock>
     <RimWard.Impossible.Label>Behandlung unmöglich: {0}</RimWard.Impossible.Label>
     <RimWard.Impossible.Text>{0} wartet auf "{1}", aber das geht nicht: {2}.

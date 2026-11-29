@@ -22,9 +22,12 @@ namespace RimWard
         /// <summary>Set by the "went down" hook so the next tick scans at once.</summary>
         internal static bool Pending;
 
+        /// <summary>How often a vanilla rescue or a floor tend was re-evaluated (bed search and path finding); the cooldown keeps this low.</summary>
+        internal static int RethinkCount;
+
         private sealed class Entry
         {
-            public int dispatchedTick = -99999, cooldownUntil, fails, lastMessageTick = -99999, lastEnemyNoteTick = -99999;
+            public int dispatchedTick = -99999, nextRethinkTick, cooldownUntil, fails, lastMessageTick = -99999, lastEnemyNoteTick = -99999;
             public bool lastWasCarry, handled, tendFirstOrdered;
             public Pawn lastDoctor;
         }
@@ -143,7 +146,7 @@ namespace RimWard
                     continue;
                 }
                 RescuePlan plan = RescueTriage.Decide(doctor, o.p, o.kind, e.fails >= 3, s);
-                if (plan.noBed && now - e.lastMessageTick > 2500)
+                if (plan.noBed && (plan.waiting || plan.tendFirst) && now - e.lastMessageTick > 2500)   // only when the text is true: wait, or tended where they lie
                 {
                     e.lastMessageTick = now;
                     NoBedCount++;
@@ -178,7 +181,9 @@ namespace RimWard
             bool floorTend = j.def == JobDefOf.TendPatient && e.tendFirstOrdered && e.lastDoctor == doctor;
             if (!vanillaCarry && !floorTend) return;
             if (vanillaCarry && (!s.RescueTendFirst || HealthUtility.TicksUntilDeathDueToBloodLoss(patient) == int.MaxValue)) return;
-            if (now - e.dispatchedTick < 90) return;
+            if (now - e.dispatchedTick < 90 || now < e.nextRethinkTick) return;
+            RethinkCount++;
+            e.nextRethinkTick = now + 150;                                   // bed search and path finding are not cheap: look again in 2.5 s, not every scan
             RescuePlan plan = RescueTriage.Decide(doctor, patient, kind, false, s);
             if (plan.job == null || plan.job.def == j.def) return;
             if (vanillaCarry != plan.tendFirst) return;                      // only: carry -> tend, tend -> carry

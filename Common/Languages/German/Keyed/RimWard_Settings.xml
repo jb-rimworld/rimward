@@ -87,7 +87,7 @@
   <RimWard.Setting.rw.rescue.animals.Desc>Niedergestreckte Tiere deiner Kolonie werden ebenfalls gerettet und versorgt.</RimWard.Setting.rw.rescue.animals.Desc>
   <RimWard.SettingCat.Doctors>Ärzte</RimWard.SettingCat.Doctors>
   <RimWard.Setting.rw.rescue.interrupt>Was Ärzte für eine Rettung liegen lassen</RimWard.Setting.rw.rescue.interrupt>
-  <RimWard.Setting.rw.rescue.interrupt.Desc>Nur Untätige: niemand wird unterbrochen. Beiläufige Arbeit (Standard): alles außer Operationen, Rettungen und Versorgung, deinen Befehlen und Schlaf. Alles außer Operationen: auch deine Befehle, wenn der Fall kritisch ist.</RimWard.Setting.rw.rescue.interrupt.Desc>
+  <RimWard.Setting.rw.rescue.interrupt.Desc>Nur Untätige: nur Untätige werden herangezogen, außer bei kritischen Fällen, die auch beiläufige Arbeit unterbrechen. Beiläufige Arbeit (Standard): alles außer Operationen, Rettungen und Versorgung, deinen Befehlen und Schlaf. Alles außer Operationen: auch deine Befehle, wenn der Fall kritisch ist.</RimWard.Setting.rw.rescue.interrupt.Desc>
   <RimWard.Setting.rw.rescue.drafted>Einberufene Kolonisten helfen auch</RimWard.Setting.rw.rescue.drafted>
   <RimWard.Setting.rw.rescue.drafted.Desc>Aus: Ein einberufener Kolonist bleibt an der Front.</RimWard.Setting.rw.rescue.drafted.Desc>
   <RimWard.Setting.rw.rescue.wake>Schlafende Ärzte bei kritischen Fällen wecken</RimWard.Setting.rw.rescue.wake>

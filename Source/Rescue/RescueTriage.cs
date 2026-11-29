@@ -14,7 +14,7 @@ namespace RimWard
         public Job job;
         public bool tendFirst;
         public bool noBed;
-        public bool waiting;
+        public bool waiting;          // no bed and the setting says "wait": nobody touches them
         public Building_Bed bed;
     }
 
@@ -22,6 +22,13 @@ namespace RimWard
     {
         /// <summary>Slack (ticks) between the patient's bleed-out time and the estimated end of the carry before tending comes first.</summary>
         internal const int Margin = 1500;
+
+        /// <summary>A carrier walks at 0.6 of their speed (Pawn.TicksPerMove), so the carry leg takes this much longer than the plain path cost.</summary>
+        internal const float CarrySlowdown = 1f / 0.6f;
+
+        /// <summary>Would the patient bleed out before the carry is done? <paramref name="walkTo"/> to the patient, <paramref name="walkCarry"/> (plain path cost) to the bed.</summary>
+        internal static bool TendFirstNeeded(int bleed, float walkTo, float walkCarry)
+            => bleed < int.MaxValue && bleed < walkTo + walkCarry * CarrySlowdown + 120f + Margin;
 
         internal static bool IsCritical(Pawn p, Settings s)
         {
@@ -67,11 +74,10 @@ namespace RimWard
             {
                 plan.noBed = true;
                 if (canTend && s.RescueNoBed == NoBedAction.TendWhereTheyLie) { plan.job = TendJob(doctor, patient); plan.tendFirst = true; }
-                else plan.waiting = true;
+                else plan.waiting = s.RescueNoBed == NoBedAction.Wait;
                 return plan;
             }
-            if (canTend && (forceTend || (s.RescueTendFirst && bleed < int.MaxValue
-                && bleed < WalkCost(doctor, doctor.Position, patient.Position) + WalkCost(doctor, patient.Position, bed.Position) * 1.35f + 120f + Margin)))
+            if (canTend && (forceTend || (s.RescueTendFirst && TendFirstNeeded(bleed, WalkCost(doctor, doctor.Position, patient.Position), WalkCost(doctor, patient.Position, bed.Position)))))
             {
                 plan.job = TendJob(doctor, patient);
                 plan.tendFirst = true;

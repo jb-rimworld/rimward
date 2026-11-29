@@ -19,6 +19,12 @@ namespace RimWard
         /// else: the medical bed with the best tend quality (so Hospital Beds Gen 2's better beds win over a plain hospital bed), but
         /// when the case is urgent the nearest medical bed, unless the best one is hardly further away.
         /// </summary>
+        /// <summary>
+        /// Urgent case: is the better bed worth <paramref name="extraCells"/> more cells of carrying (at most 600 ticks)? The doctor carries,
+        /// so the pace is theirs (as slow as Pawn.TicksPerMove makes a carrier), not the patient's crawl.
+        /// </summary>
+        internal static bool BestIsWorthIt(float extraCells, Pawn doctor) => extraCells * (doctor.TicksPerMoveCardinal * RescueTriage.CarrySlowdown) <= 600f;
+
         internal static Building_Bed Find(Pawn patient, Pawn doctor, RescueKind kind, bool urgent)
         {
             GuestStatus? gs = kind == RescueKind.Enemy ? GuestStatus.Prisoner : patient.GuestStatus;
@@ -41,8 +47,7 @@ namespace RimWard
             }
             if (best == null) return vanilla;
             if (!urgent) return best;
-            float perCell = patient.TicksPerMoveCardinal;
-            return (bestD - nearD) * perCell <= 600f ? best : nearest;
+            return BestIsWorthIt(bestD - nearD, doctor) ? best : nearest;
         }
     }
 }

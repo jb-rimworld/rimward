@@ -108,7 +108,7 @@
     <!-- inbox -->
     <RimWard.Tab.InboxMode>Intake mode: {0} (Mod settings, Patient intake).</RimWard.Tab.InboxMode>
     <RimWard.Tab.InboxEmpty>Nobody is waiting for an answer.</RimWard.Tab.InboxEmpty>
-    <RimWard.Tab.InboxFull>All patient beds are taken: you can accept again once a bed is free. Offers you do not answer expire without a penalty.</RimWard.Tab.InboxFull>
+    <RimWard.Tab.InboxFull>All patient beds are taken or kept free for emergencies: you can accept again once a bed is free. Offers you do not answer expire without a penalty.</RimWard.Tab.InboxFull>
     <RimWard.Tab.OfferPod>comes by drop pod</RimWard.Tab.OfferPod>
     <RimWard.Tab.OfferAmbient>already on your map</RimWard.Tab.OfferAmbient>
     <RimWard.Tab.OfferFacts>{0} · {1} · expected pay {2} · expires in {3}</RimWard.Tab.OfferFacts>

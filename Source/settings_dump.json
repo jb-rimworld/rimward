@@ -105,7 +105,7 @@
     "RimWard.Setting.rw.rescue.animals.Desc": "Downed animals of your colony are rescued and tended too.",
     "RimWard.SettingCat.Doctors": "Doctors",
     "RimWard.Setting.rw.rescue.interrupt": "What doctors drop for a rescue",
-    "RimWard.Setting.rw.rescue.interrupt.Desc": "Idle only: nobody is interrupted. Casual (default): everything but operations, rescues and tending, orders you gave and sleep. All but surgery: also orders you gave, when the case is critical.",
+    "RimWard.Setting.rw.rescue.interrupt.Desc": "Idle only: only idle doctors, except for critical cases, which still pull casual jobs. Casual (default): everything but operations, rescues and tending, orders you gave and sleep. All but surgery: also orders you gave, when the case is critical.",
     "RimWard.Enum.RescueInterrupt.IdleOnly": "Idle Only",
     "RimWard.Enum.RescueInterrupt.Casual": "Casual",
     "RimWard.Enum.RescueInterrupt.AllButSurgery": "All But Surgery",

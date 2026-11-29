@@ -229,7 +229,7 @@ namespace RimWard
             r.Bool(Sections.Rescue, Keys.RescueAnimals, false, "Colony animals", "Downed animals of your colony are rescued and tended too.")
                 .InGroup("Who");
             r.Enum(Sections.Rescue, Keys.RescueInterrupt, RescueInterrupt.Casual, "What doctors drop for a rescue",
-                "Idle only: nobody is interrupted. Casual (default): everything but operations, rescues and tending, orders you gave and sleep. All but surgery: also orders you gave, when the case is critical.")
+                "Idle only: only idle doctors, except for critical cases, which still pull casual jobs. Casual (default): everything but operations, rescues and tending, orders you gave and sleep. All but surgery: also orders you gave, when the case is critical.")
                 .InGroup("Doctors");
             r.Bool(Sections.Rescue, Keys.RescueDrafted, false, "Drafted colonists answer too", "Off: a drafted colonist stays on the line.")
                 .InGroup("Doctors");
