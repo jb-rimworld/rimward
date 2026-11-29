@@ -43,7 +43,7 @@ namespace RimWard
             Map map = h.map;
             try
             {
-                int free = h.FreeMedicalBeds();
+                int free = h.FreeForIntake();
                 if (Rand.Chance(ChancePerCheck(free, GenDate.DaysPassed)))
                 {
                     IncidentParms parms = new IncidentParms { target = map };

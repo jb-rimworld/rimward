@@ -82,6 +82,13 @@
     <RimWard.Enum.MedicineStrictness.Off>Off</RimWard.Enum.MedicineStrictness.Off>
     <RimWard.Enum.MedicineStrictness.Soft>Soft</RimWard.Enum.MedicineStrictness.Soft>
     <RimWard.Enum.MedicineStrictness.Strict>Strict</RimWard.Enum.MedicineStrictness.Strict>
+    <RimWard.Enum.RescueInterrupt.IdleOnly>Idle only</RimWard.Enum.RescueInterrupt.IdleOnly>
+    <RimWard.Enum.RescueInterrupt.Casual>Casual jobs</RimWard.Enum.RescueInterrupt.Casual>
+    <RimWard.Enum.RescueInterrupt.AllButSurgery>All but surgery</RimWard.Enum.RescueInterrupt.AllButSurgery>
+    <RimWard.Enum.NoBedAction.TendWhereTheyLie>Tend where they lie</RimWard.Enum.NoBedAction.TendWhereTheyLie>
+    <RimWard.Enum.NoBedAction.Wait>Wait for a bed</RimWard.Enum.NoBedAction.Wait>
+    <RimWard.Rescue.NoBed>No free bed for {0}. The wounds are tended where they lie.</RimWard.Rescue.NoBed>
+    <RimWard.Rescue.NoBedWait>No free bed for {0}. Nobody touches them until one is free.</RimWard.Rescue.NoBedWait>
     <RimWard.Enum.IntakeMode.Firehose>Firehose: patients just arrive</RimWard.Enum.IntakeMode.Firehose>
     <RimWard.Enum.IntakeMode.Hybrid>Hybrid: letter for surgery and nobles</RimWard.Enum.IntakeMode.Hybrid>
     <RimWard.Enum.IntakeMode.Prompt>Prompt: a letter for every case</RimWard.Enum.IntakeMode.Prompt>

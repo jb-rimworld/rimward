@@ -82,6 +82,13 @@
     <RimWard.Enum.MedicineStrictness.Off>Aus</RimWard.Enum.MedicineStrictness.Off>
     <RimWard.Enum.MedicineStrictness.Soft>Mild</RimWard.Enum.MedicineStrictness.Soft>
     <RimWard.Enum.MedicineStrictness.Strict>Streng</RimWard.Enum.MedicineStrictness.Strict>
+    <RimWard.Enum.RescueInterrupt.IdleOnly>Nur Untätige</RimWard.Enum.RescueInterrupt.IdleOnly>
+    <RimWard.Enum.RescueInterrupt.Casual>Beiläufige Arbeit</RimWard.Enum.RescueInterrupt.Casual>
+    <RimWard.Enum.RescueInterrupt.AllButSurgery>Alles außer Operationen</RimWard.Enum.RescueInterrupt.AllButSurgery>
+    <RimWard.Enum.NoBedAction.TendWhereTheyLie>Dort versorgen, wo sie liegen</RimWard.Enum.NoBedAction.TendWhereTheyLie>
+    <RimWard.Enum.NoBedAction.Wait>Auf ein Bett warten</RimWard.Enum.NoBedAction.Wait>
+    <RimWard.Rescue.NoBed>Kein freies Bett für {0}. Die Wunden werden dort versorgt, wo die Person liegt.</RimWard.Rescue.NoBed>
+    <RimWard.Rescue.NoBedWait>Kein freies Bett für {0}. Bis eins frei ist, rührt niemand die Person an.</RimWard.Rescue.NoBedWait>
     <RimWard.Enum.IntakeMode.Firehose>Direkt: Patienten kommen einfach</RimWard.Enum.IntakeMode.Firehose>
     <RimWard.Enum.IntakeMode.Hybrid>Gemischt: Brief bei OP und Adel</RimWard.Enum.IntakeMode.Hybrid>
     <RimWard.Enum.IntakeMode.Prompt>Nachfrage: ein Brief für jeden Fall</RimWard.Enum.IntakeMode.Prompt>

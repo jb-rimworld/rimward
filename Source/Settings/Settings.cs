@@ -12,6 +12,8 @@ namespace RimWard
     public enum PaymentPreset { AlmostNothing, Charity, BreakEven, Fair, Generous, Tycoon, Custom }
     public enum MedicineStrictness { Off, Soft, Strict }
     public enum IntakeMode { Firehose, Hybrid, Prompt }
+    public enum RescueInterrupt { IdleOnly, Casual, AllButSurgery }
+    public enum NoBedAction { TendWhereTheyLie, Wait }
 
     /// <summary>
     /// RimWard's settings file (class name kept from 1.x: it names <c>Mod_RimWard_HospitalMod.xml</c>'s settings class).
@@ -110,6 +112,26 @@ namespace RimWard
         public float CriticalCaseChance => F(Keys.CriticalChance);
         public float CriticalCaseBonus => F(Keys.CriticalBonus);
 
+        // ---- emergency rescue (on by default; the dispatcher in Source/Rescue)
+        public bool RescueOn => On(Sections.Rescue);
+        public bool RescueColonists => RescueOn && B(Keys.RescueColonists);
+        public bool RescueGuests => RescueOn && B(Keys.RescueGuests);
+        public bool RescuePrisoners => RescueOn && B(Keys.RescuePrisoners);
+        public bool RescueEnemies => RescueOn && B(Keys.RescueEnemies);
+        public bool RescueAnimals => RescueOn && B(Keys.RescueAnimals);
+        public RescueInterrupt RescueInterruptLevel => K?.GetEnum<RescueInterrupt>(Keys.RescueInterrupt) ?? RescueInterrupt.Casual;
+        public bool RescueDrafted => B(Keys.RescueDrafted);
+        public bool RescueWake => B(Keys.RescueWake);
+        public bool RescueLeaveArea => B(Keys.RescueLeaveArea);
+        public int RescueMaxConcurrent => I(Keys.RescueMaxConcurrent);
+        public float RescueDangerRadius => F(Keys.RescueDanger);
+        public bool RescueTendFirst => B(Keys.RescueTendFirst);
+        public float RescueCriticalHours => F(Keys.RescueCriticalHours);
+        public bool RescueTendAfter => B(Keys.RescueTendAfter);
+        public NoBedAction RescueNoBed => K?.GetEnum<NoBedAction>(Keys.RescueNoBed) ?? NoBedAction.TendWhereTheyLie;
+        /// <summary>Beds that patient intake leaves to colonists (0 when the rescue area is off).</summary>
+        public int RescueReserveBeds => RescueOn ? I(Keys.RescueReserveBeds) : 0;
+
         public float PaymentMultiplier
         {
             get
@@ -156,6 +178,7 @@ namespace RimWard
         public const string Hearth = "hearth";
         public const string CombatExtended = "ce";
         public const string Luciferium = "luciferium";
+        public const string Rescue = "rescue";
     }
 
     /// <summary>Setting keys (storage keys: never rename).</summary>
@@ -197,5 +220,21 @@ namespace RimWard
         public const string Leisure = "rw.patientLeisure";
         public const string CriticalChance = "rw.criticalChance";
         public const string CriticalBonus = "rw.criticalBonus";
+        public const string RescueColonists = "rw.rescue.colonists";
+        public const string RescueGuests = "rw.rescue.guests";
+        public const string RescuePrisoners = "rw.rescue.prisoners";
+        public const string RescueEnemies = "rw.rescue.enemies";
+        public const string RescueAnimals = "rw.rescue.animals";
+        public const string RescueInterrupt = "rw.rescue.interrupt";
+        public const string RescueDrafted = "rw.rescue.drafted";
+        public const string RescueWake = "rw.rescue.wake";
+        public const string RescueLeaveArea = "rw.rescue.leaveArea";
+        public const string RescueMaxConcurrent = "rw.rescue.maxConcurrent";
+        public const string RescueDanger = "rw.rescue.danger";
+        public const string RescueTendFirst = "rw.rescue.tendFirst";
+        public const string RescueCriticalHours = "rw.rescue.criticalHours";
+        public const string RescueTendAfter = "rw.rescue.tendAfter";
+        public const string RescueNoBed = "rw.rescue.noBed";
+        public const string RescueReserveBeds = "rw.rescue.reserveBeds";
     }
 }

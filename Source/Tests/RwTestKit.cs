@@ -71,9 +71,18 @@ namespace RimWard.Tests
             spawnOwner = t;
         }
 
+        /// <summary>The "keep beds for colonists" setting before a suite switched it off (the older suites fill every bed on purpose).</summary>
+        private static float? savedReserve;
+        private static bool? savedRescueOn;
+
         internal static Pawn SetUp(TestContext t, int beds, int surgeryBeds)
         {
             CleanLeftovers(t);
+            if (savedReserve == null) savedReserve = K.Get(Keys.RescueReserveBeds);
+            K.Set(Keys.RescueReserveBeds, 0f);
+            // the older suites test the hospital, not the rescue: they run as they did before 2.1 (the patient rescue of 2.0); rw.rescue.* switches it on again
+            if (savedRescueOn == null) savedRescueOn = K.On(Sections.Rescue);
+            K.Current.SetSection(Sections.Rescue, false);
             ArrivalScheduler.PausedForTests = true;
             Map map = t.Map;
             HospitalPolicy pol = HospitalSave.Get.Policy;
@@ -172,6 +181,8 @@ namespace RimWard.Tests
             foreach (Thing pod in map.listerThings.ThingsInGroup(ThingRequestGroup.ActiveTransporter).ToList())
                 if (!pod.Destroyed) pod.Destroy(DestroyMode.Vanish);
             Test_ForceSurgeryOutcome.Force = ForcedOutcome.None;
+            if (savedReserve != null) { K.Set(Keys.RescueReserveBeds, savedReserve.Value); savedReserve = null; }
+            if (savedRescueOn != null) { K.Current.SetSection(Sections.Rescue, savedRescueOn.Value); savedRescueOn = null; }
             ArrivalScheduler.PausedForTests = false;
             Threats.ClearCache();
         }

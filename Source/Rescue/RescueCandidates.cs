@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// RimWard - Hospital for Profit. Copyright (C) 2026 juliusberger00. Written for RimWard 2.1 (a GPL-3.0 fork of Hospital by Adamas and
+// Hospital Fix And Tweak by assssssqwww). Licensed under the GNU General Public License version 3 (LICENSE);
+// full source: https://github.com/jb-rimworld/rimward
+using System.Collections.Generic;
+using RimWorld;
+using Verse;
+using Verse.AI;
+using Verse.AI.Group;
+
+namespace RimWard
+{
+    /// <summary>What a downed pawn is to the colony; the settings decide which kinds the dispatcher rescues.</summary>
+    internal enum RescueKind { None, Colonist, Guest, Prisoner, Enemy, Animal }
+
+    /// <summary>Who may be rescued and who may rescue (the eligibility rules of the emergency rescue).</summary>
+    internal static class RescueCandidates
+    {
+        /// <summary>The kind of downed pawn <paramref name="p"/> is, or None when the dispatcher leaves them alone (switched off, not wanted, not to be rescued).</summary>
+        internal static RescueKind KindOf(Pawn p, Settings s)
+        {
+            if (p == null || !p.Spawned || p.Dead || !p.Downed) return RescueKind.None;
+            if (!HealthAIUtility.WantsToBeRescued(p) || p.InBed()) return RescueKind.None;
+            Faction player = Faction.OfPlayer;
+            if (p.RaceProps.Animal)
+                return s.RescueAnimals && p.Faction == player ? RescueKind.Animal : RescueKind.None;
+            if (!p.RaceProps.Humanlike) return RescueKind.None;
+            if (p.IsPrisonerOfColony) return s.RescuePrisoners && p.guest != null && p.guest.PrisonerIsSecure ? RescueKind.Prisoner : RescueKind.None;
+            if (p.Faction == player) return s.RescueColonists ? RescueKind.Colonist : RescueKind.None;
+            if (p.HostFaction == player || (p.Faction != null && !p.Faction.HostileTo(player) && p.HostFaction == null))
+                return s.RescueGuests ? RescueKind.Guest : RescueKind.None;
+            if (p.HostFaction != null) return RescueKind.None;                  // somebody else's prisoner
+            if (p.Faction != null && p.Faction.HostileTo(player)) return s.RescueEnemies ? RescueKind.Enemy : RescueKind.None;
+            return RescueKind.None;
+        }
+
+        /// <summary>An awake, armed hostile pawn other than <paramref name="downedEnemy"/> within <paramref name="radius"/> cells of them (capturing is only for quiet moments).</summary>
+        internal static bool OtherEnemyNear(Pawn downedEnemy, float radius)
+        {
+            IReadOnlyList<Pawn> all = downedEnemy.Map.mapPawns.AllPawnsSpawned;
+            float r2 = radius * radius;
+            for (int i = 0; i < all.Count; i++)
+            {
+                Pawn o = all[i];
+                if (o == downedEnemy || o.Downed || o.Dead || !o.HostileTo(Faction.OfPlayer) || o.IsPrisoner) continue;
+                if (o.Position.DistanceToSquared(downedEnemy.Position) > r2 || o.ThreatDisabled(null)) continue;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>The job that is already handling <paramref name="patient"/> (rescue, carry to a cell, capture, tend), or null.</summary>
+        internal static Pawn HandledBy(Map map, Pawn patient, List<Pawn> colonists)
+        {
+            for (int i = 0; i < colonists.Count; i++)
+            {
+                Job j = colonists[i].CurJob;
+                if (j == null || j.targetA.Thing != patient) continue;
+                JobDef d = j.def;
+                if (d == JobDefOf.Rescue || d == JobDefOf.TakeWoundedPrisonerToBed || d == JobDefOf.Capture || d == JobDefOf.TendPatient || d == JobDefOf.EscortPrisonerToBed)
+                    return colonists[i];
+            }
+            return null;
+        }
+
+        /// <summary>Basic fitness as a doctor (any Doctor priority, not the work-priority order). Does not look at what the pawn is doing.</summary>
+        internal static bool CanBeDoctor(Pawn c, Pawn patient, Settings s)
+        {
+            if (c == null || c == patient || !c.Spawned || c.Downed || c.Dead || c.InMentalState) return false;
+            if (c.workSettings == null || !c.workSettings.WorkIsActive(WorkTypeDefOf.Doctor) || c.WorkTypeIsDisabled(WorkTypeDefOf.Doctor)) return false;
+            if (!c.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation) || !c.health.capacities.CapableOf(PawnCapacityDefOf.Moving)) return false;
+            if (c.Drafted && !s.RescueDrafted) return false;
+            if (!s.RescueLeaveArea && patient.IsForbidden(c)) return false;
+            if (ModsConfig.BiotechActive && c.Deathresting) return false;
+            if (c.jobs == null || c.CurJob != null && c.CurJob.targetA.Thing == patient) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// May the doctor be pulled off what they are doing? <paramref name="penalty"/> is the extra cost (ticks) the dispatcher adds
+        /// for it: nothing for idle doctors, a little for casual jobs, much for sleepers. Never interrupted: rescues, tending,
+        /// operations, carrying a pawn, rituals, firefighting, jobs the game itself does not let the player interrupt.
+        /// </summary>
+        internal static bool Interruptible(Pawn d, Settings s, bool critical, out int penalty)
+        {
+            penalty = 0;
+            Job cj = d.CurJob;
+            if (cj == null || cj.def.isIdle || d.mindState.IsIdle) return true;
+            JobDef jd = cj.def;
+            if (jd == JobDefOf.Rescue || jd == JobDefOf.TakeWoundedPrisonerToBed || jd == JobDefOf.Capture || jd == JobDefOf.TendPatient
+                || jd == JobDefOf.EscortPrisonerToBed || jd == JobDefOf.Arrest || jd == JobDefOf.Wait_Downed) return false;
+            if (cj.bill is Bill_Medical || (cj.bill?.recipe?.IsSurgery ?? false)) return false;
+            if (d.carryTracker?.CarriedThing is Pawn) return false;
+            if (!d.jobs.IsCurrentJobPlayerInterruptible() || jd.forceCompleteBeforeNextJob) return false;
+            if (jd.defName == "BeatFire" || jd.defName == "Firefight") return false;
+            Lord lord = d.GetLord();
+            if (lord != null && (lord.LordJob is LordJob_Ritual || lord.LordJob is LordJob_VoluntarilyJoinable)) return false;
+            if (!d.Awake())
+            {
+                if (!critical || !s.RescueWake) return false;
+                penalty = 1500;
+                return true;
+            }
+            if (s.RescueInterruptLevel == RescueInterrupt.IdleOnly && !critical) return false;      // critical cases go one level up
+            if (!jd.casualInterruptible && !(critical && s.RescueInterruptLevel == RescueInterrupt.AllButSurgery)) return false;
+            if (cj.playerForced && !(critical && s.RescueInterruptLevel == RescueInterrupt.AllButSurgery)) return false;
+            penalty = 600;
+            return true;
+        }
+    }
+}

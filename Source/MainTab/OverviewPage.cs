@@ -114,7 +114,7 @@ namespace RimWard.MainTab
             int quadrum = gc?.IncomeThisQuadrum(Find.WorldGrid.LongLatOf(map.Tile).x) ?? 0;
             var tiles = new List<(string label, string value, Color c, string tip, string page)>
             {
-                ("RimWard.Tile.Beds".Translate(), "RimWard.Tile.BedsValue".Translate(free, total), free > 0 ? Color.white : RwUI.Bad, "RimWard.Tile.BedsTip".Translate(free, total - free, surgery), null),
+                ("RimWard.Tile.Beds".Translate(), "RimWard.Tile.BedsValue".Translate(free, total), free > 0 ? Color.white : RwUI.Bad, "RimWard.Tile.BedsTip".Translate(free, total - free, surgery).ToString() + (comp.ReservedBeds() > 0 ? "\n\n" + "RimWard.Tile.BedsKept".Translate(comp.ReservedBeds()).ToString() : ""), null),
                 ("RimWard.Tile.Patients".Translate(), patients.ToString(), Color.white, "RimWard.Tile.PatientsTip".Translate(), "patients"),
                 ("RimWard.Tile.Offers".Translate(), offers.ToString(), offers > 0 ? RwUI.Warn : Color.white, "RimWard.Tile.OffersTip".Translate(), "inbox"),
                 ("RimWard.Tile.Income".Translate(), ((float)quadrum).ToStringMoney(), RwUI.Accent, "RimWard.Tile.IncomeTip".Translate(((float)(gc?.silverEarned ?? 0)).ToStringMoney()), null),

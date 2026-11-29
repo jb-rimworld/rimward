@@ -39,6 +39,7 @@
     <RimWard.Tile.Beds>Patient beds free</RimWard.Tile.Beds>
     <RimWard.Tile.BedsValue>{0} of {1}</RimWard.Tile.BedsValue>
     <RimWard.Tile.BedsTip>{0} free, {1} taken. {2} of them are surgery beds. A patient bed is a medical bed whose "Hospital Bed" switch is on.</RimWard.Tile.BedsTip>
+    <RimWard.Tile.BedsKept>{0} of the free beds are kept for downed colonists; patient arrivals do not use them (setting: Emergency rescue).</RimWard.Tile.BedsKept>
     <RimWard.Tile.Patients>Patients now</RimWard.Tile.Patients>
     <RimWard.Tile.PatientsTip>Patients on this map who are still being treated. Click for the list.</RimWard.Tile.PatientsTip>
     <RimWard.Tile.Offers>Waiting for your answer</RimWard.Tile.Offers>

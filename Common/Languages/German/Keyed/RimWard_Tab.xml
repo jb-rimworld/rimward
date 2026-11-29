@@ -39,6 +39,7 @@
     <RimWard.Tile.Beds>Freie Patientenbetten</RimWard.Tile.Beds>
     <RimWard.Tile.BedsValue>{0} von {1}</RimWard.Tile.BedsValue>
     <RimWard.Tile.BedsTip>{0} frei, {1} belegt. Davon {2} OP-Betten. Ein Patientenbett ist ein medizinisches Bett, dessen Schalter „Krankenhausbett“ an ist.</RimWard.Tile.BedsTip>
+    <RimWard.Tile.BedsKept>{0} der freien Betten sind für niedergestreckte Kolonisten reserviert; Patientenankünfte nutzen sie nicht (Einstellung: Notfallrettung).</RimWard.Tile.BedsKept>
     <RimWard.Tile.Patients>Patienten jetzt</RimWard.Tile.Patients>
     <RimWard.Tile.PatientsTip>Patienten auf dieser Karte, die noch behandelt werden. Klicken für die Liste.</RimWard.Tile.PatientsTip>
     <RimWard.Tile.Offers>Warten auf deine Antwort</RimWard.Tile.Offers>

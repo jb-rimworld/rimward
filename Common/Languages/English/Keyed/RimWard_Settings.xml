@@ -4,6 +4,8 @@
   <RimWard.FirstStartPitch>RimWard turns your medical beds into a hospital that strangers pay to be patched up in. A new colony starts with the hospital open and every medical bed takes patients; the Hospital tab lists what is still missing. Clinic is the normal game, Charity treats for free, Meat shop pays more and forgives deaths. Everything can be changed later in Mod settings.</RimWard.FirstStartPitch>
   <RimWard.Section.intake>Patient intake</RimWard.Section.intake>
   <RimWard.Section.intake.Desc>Patients arrive by drop pod while the hospital is open. Off: nobody new comes and no contracts are offered; patients already here are treated and leave as usual.</RimWard.Section.intake.Desc>
+  <RimWard.Section.rescue>Emergency rescue</RimWard.Section.rescue>
+  <RimWard.Section.rescue.Desc>Downed pawns are picked up and tended at once by the nearest free doctor, whatever the work priorities say. Off: vanilla rescue, which waits for a doctor with nothing better to do.</RimWard.Section.rescue.Desc>
   <RimWard.Section.surgery>Surgery cases</RimWard.Section.surgery>
   <RimWard.Section.surgery.Desc>Some patients come for an operation your colony can do (a bionic, a cataract, a carcinoma). Off: no new surgery patients; operations already planned still happen.</RimWard.Section.surgery.Desc>
   <RimWard.Section.mce>Mass casualties</RimWard.Section.mce>
@@ -73,6 +75,43 @@
   <RimWard.Setting.rw.triageHours.Desc>An offer letter you do not answer expires after this time. Declining is free.</RimWard.Setting.rw.triageHours.Desc>
   <RimWard.Setting.rw.contracts>Treat injured visitors on the map (contracts)</RimWard.Setting.rw.contracts>
   <RimWard.Setting.rw.contracts.Desc>When visitors, traders or allies get hurt on your map, they offer to pay for treatment.</RimWard.Setting.rw.contracts.Desc>
+  <RimWard.SettingCat.Who>Who</RimWard.SettingCat.Who>
+  <RimWard.Setting.rw.rescue.colonists>Rescue downed colonists and slaves</RimWard.Setting.rw.rescue.colonists>
+  <RimWard.Setting.rw.rescue.colonists.Desc>Whoever has Doctor work switched on drops what they are doing, whatever its priority, and carries the downed colonist or slave to a bed.</RimWard.Setting.rw.rescue.colonists.Desc>
+  <RimWard.Setting.rw.rescue.guests>Guests, allies and patients</RimWard.Setting.rw.rescue.guests>
+  <RimWard.Setting.rw.rescue.guests.Desc>Downed guests, visitors, allied soldiers and hospital patients are rescued like your own people. Needed for the hospital's own rescue to work.</RimWard.Setting.rw.rescue.guests.Desc>
+  <RimWard.Setting.rw.rescue.prisoners>Prisoners (to a prisoner bed)</RimWard.Setting.rw.rescue.prisoners>
+  <RimWard.Setting.rw.rescue.prisoners.Desc>Downed prisoners are carried to a prison bed, as long as the room is secure.</RimWard.Setting.rw.rescue.prisoners.Desc>
+  <RimWard.Setting.rw.rescue.enemies>Capture downed enemies</RimWard.Setting.rw.rescue.enemies>
+  <RimWard.Setting.rw.rescue.enemies.Desc>A downed enemy is captured and taken to a prisoner bed, but only when no enemy is within 40 cells of them and a free prisoner bed exists.</RimWard.Setting.rw.rescue.enemies.Desc>
+  <RimWard.Setting.rw.rescue.animals>Colony animals</RimWard.Setting.rw.rescue.animals>
+  <RimWard.Setting.rw.rescue.animals.Desc>Downed animals of your colony are rescued and tended too.</RimWard.Setting.rw.rescue.animals.Desc>
+  <RimWard.SettingCat.Doctors>Doctors</RimWard.SettingCat.Doctors>
+  <RimWard.Setting.rw.rescue.interrupt>What doctors drop for a rescue</RimWard.Setting.rw.rescue.interrupt>
+  <RimWard.Setting.rw.rescue.interrupt.Desc>Idle only: nobody is interrupted. Casual (default): everything but operations, rescues and tending, orders you gave and sleep. All but surgery: also orders you gave, when the case is critical.</RimWard.Setting.rw.rescue.interrupt.Desc>
+  <RimWard.Setting.rw.rescue.drafted>Drafted colonists answer too</RimWard.Setting.rw.rescue.drafted>
+  <RimWard.Setting.rw.rescue.drafted.Desc>Off: a drafted colonist stays on the line.</RimWard.Setting.rw.rescue.drafted.Desc>
+  <RimWard.Setting.rw.rescue.wake>Wake sleeping doctors for critical cases</RimWard.Setting.rw.rescue.wake>
+  <RimWard.Setting.rw.rescue.wake.Desc>A doctor asleep is only woken when the patient would die of blood loss within the critical time below.</RimWard.Setting.rw.rescue.wake.Desc>
+  <RimWard.Setting.rw.rescue.leaveArea>Doctors may leave their allowed area</RimWard.Setting.rw.rescue.leaveArea>
+  <RimWard.Setting.rw.rescue.leaveArea.Desc>A doctor restricted to the home area still goes to someone who went down outside it.</RimWard.Setting.rw.rescue.leaveArea.Desc>
+  <RimWard.Setting.rw.rescue.maxConcurrent>At most this many doctors at once</RimWard.Setting.rw.rescue.maxConcurrent>
+  <RimWard.Setting.rw.rescue.maxConcurrent.Desc>So a mass casualty does not pull the whole colony. 0 = no limit.</RimWard.Setting.rw.rescue.maxConcurrent.Desc>
+  <RimWard.SettingCat.Danger>Danger</RimWard.SettingCat.Danger>
+  <RimWard.Setting.rw.rescue.danger>Hold back when an enemy is within (cells)</RimWard.Setting.rw.rescue.danger>
+  <RimWard.Setting.rw.rescue.danger.Desc>Vanilla's 25 cells. The rescue starts the moment the enemy is gone, not when a doctor happens to be free. 0 = never hold back, doctors then run into the fight.</RimWard.Setting.rw.rescue.danger.Desc>
+  <RimWard.SettingCat.Treatment>Treatment</RimWard.SettingCat.Treatment>
+  <RimWard.Setting.rw.rescue.tendFirst>Tend where they lie first when bleeding out before the bed</RimWard.Setting.rw.rescue.tendFirst>
+  <RimWard.Setting.rw.rescue.tendFirst.Desc>A patient who would bleed out before the carry is finished is tended on the floor first, then carried.</RimWard.Setting.rw.rescue.tendFirst.Desc>
+  <RimWard.Setting.rw.rescue.criticalHours>Critical = dies of blood loss within (hours)</RimWard.Setting.rw.rescue.criticalHours>
+  <RimWard.Setting.rw.rescue.criticalHours.Desc>Critical cases may wake sleeping doctors and go to the nearest medical bed instead of the best one. Vanilla's urgent limit is 18 hours.</RimWard.Setting.rw.rescue.criticalHours.Desc>
+  <RimWard.Setting.rw.rescue.tendAfter>Order tending right after tuck-in</RimWard.Setting.rw.rescue.tendAfter>
+  <RimWard.Setting.rw.rescue.tendAfter.Desc>Once the patient lies in the bed, the nearest free doctor tends them at once instead of waiting for work priorities.</RimWard.Setting.rw.rescue.tendAfter.Desc>
+  <RimWard.Setting.rw.rescue.noBed>No free bed</RimWard.Setting.rw.rescue.noBed>
+  <RimWard.Setting.rw.rescue.noBed.Desc>Tend where they lie (default): the wounds are treated on the floor, a message says the bed is missing. Wait: nothing is done until a bed is free.</RimWard.Setting.rw.rescue.noBed.Desc>
+  <RimWard.SettingCat.Beds>Beds</RimWard.SettingCat.Beds>
+  <RimWard.Setting.rw.rescue.reserveBeds>Keep beds free for colonists (patient intake)</RimWard.Setting.rw.rescue.reserveBeds>
+  <RimWard.Setting.rw.rescue.reserveBeds.Desc>Patient arrivals and offers leave this many hospital beds empty, so a downed colonist always finds one. Never more than half the beds.</RimWard.Setting.rw.rescue.reserveBeds.Desc>
   <RimWard.SettingCat.Operations>Operations</RimWard.SettingCat.Operations>
   <RimWard.Setting.rw.autoRetry>Retry failed operations</RimWard.Setting.rw.autoRetry>
   <RimWard.Setting.rw.autoRetry.Desc>A botched operation is attempted again instead of sending the patient home uncured.</RimWard.Setting.rw.autoRetry.Desc>
@@ -101,7 +140,6 @@
   <RimWard.Setting.rw.noFaultLeaving.Desc>A patient you sent home who dies on the way is not your fault.</RimWard.Setting.rw.noFaultLeaving.Desc>
   <RimWard.Setting.rw.noFaultDoomed>No penalty if dying on arrival</RimWard.Setting.rw.noFaultDoomed>
   <RimWard.Setting.rw.noFaultDoomed.Desc>A patient who dies within an hour of arriving was beyond help.</RimWard.Setting.rw.noFaultDoomed.Desc>
-  <RimWard.SettingCat.Beds>Beds</RimWard.SettingCat.Beds>
   <RimWard.Setting.rw.combinedBedButton>One combined bed button</RimWard.Setting.rw.combinedBedButton>
   <RimWard.Setting.rw.combinedBedButton.Desc>One "Use: Colonist / Guest / Patient / Surgery patient" button instead of separate hospital, surgery and guest bed toggles. Needs a Hearth &amp; Harbor version with the selector protocol.</RimWard.Setting.rw.combinedBedButton.Desc>
   <RimWard.SettingCat.Leisure>Leisure</RimWard.SettingCat.Leisure>

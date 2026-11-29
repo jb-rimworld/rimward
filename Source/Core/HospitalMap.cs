@@ -2,6 +2,7 @@
 // RimWard - Hospital for Profit. Fork of Hospital (Copyright Adamas) and Hospital Fix And Tweak (Copyright assssssqwww), both GPL-3.0.
 // This file contains code from those mods, modified by juliusberger00 in 2026 (RimWard 1.x and 2.0); modifications Copyright (C) 2026
 // juliusberger00. Licensed under the GNU General Public License version 3 (LICENSE); full source: https://github.com/jb-rimworld/rimward
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWard.Utilities;
@@ -232,7 +233,7 @@ namespace RimWard
 
                 // Auto-rescue: a downed patient on the floor is carried to a hospital bed by a free doctor, exactly like a downed colonist.
                 // Also for dismissed patients who collapsed before they could leave.
-                if (pawn.Downed && !pawn.InBed()) TryAutoRescue(pawn);
+                if (pawn.Downed && !pawn.InBed() && !EmergencyRescue.Handles(pawn)) TryAutoRescue(pawn);
                 if (data.Dismissed) return;
 
                 // Track the best room the patient actually rested in (used at discharge for pay/goodwill,
@@ -743,9 +744,26 @@ namespace RimWard
             this.ApplyPolicyToAll();
         }
 
+        /// <summary>Full for NEW patients: no free bed once the beds kept for colonists (emergency rescue) are left out.</summary>
         public bool IsFull()
         {
-            return this.FreeMedicalBeds() <= 0;
+            return this.FreeForIntake() <= 0;
+        }
+
+        /// <summary>
+        /// Free beds as far as arrivals, mass casualties and offers are concerned: the free beds minus the ones kept for downed
+        /// colonists (setting "reserveBeds", never more than half the beds, so a one-bed hospital still works). The Hospital tab shows
+        /// <see cref="FreeMedicalBeds"/> and the reserve apart.
+        /// </summary>
+        public int FreeForIntake()
+        {
+            return Math.Max(0, this.FreeMedicalBeds() - this.ReservedBeds());
+        }
+
+        /// <summary>Beds that patient intake leaves free (0 when the emergency rescue area is off).</summary>
+        public int ReservedBeds()
+        {
+            return Math.Min(HospitalMod.Settings?.RescueReserveBeds ?? 0, this.BedCount() / 2);
         }
 
         public int FreeMedicalBeds()

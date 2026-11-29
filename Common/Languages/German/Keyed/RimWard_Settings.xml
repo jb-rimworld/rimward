@@ -2,6 +2,8 @@
 <LanguageData>
   <RimWard.Section.intake>Patientenaufnahme</RimWard.Section.intake>
   <RimWard.Section.intake.Desc>Patienten kommen per Landekapsel, solange das Krankenhaus geöffnet ist. Aus: niemand Neues kommt, keine Verträge werden angeboten; wer schon da ist, wird behandelt und geht wie gewohnt.</RimWard.Section.intake.Desc>
+  <RimWard.Section.rescue>Notfallrettung</RimWard.Section.rescue>
+  <RimWard.Section.rescue.Desc>Wer niedergestreckt am Boden liegt, wird vom nächsten freien Arzt sofort aufgehoben und versorgt, ganz gleich, was die Arbeitsprioritäten sagen. Aus: die normale Rettung, die wartet, bis ein Arzt nichts Besseres vorhat.</RimWard.Section.rescue.Desc>
   <RimWard.Section.surgery>Operationsfälle</RimWard.Section.surgery>
   <RimWard.Section.surgery.Desc>Manche Patienten kommen für eine Operation, die deine Kolonie durchführen kann (ein bionisches Teil, ein Karzinom). Aus: keine neuen Operationspatienten; geplante Operationen finden trotzdem statt.</RimWard.Section.surgery.Desc>
   <RimWard.Section.mce>Massenanfälle von Verletzten</RimWard.Section.mce>
@@ -72,6 +74,40 @@
   <RimWard.Setting.rw.triageHours.Desc>Ein unbeantworteter Angebotsbrief verfällt nach dieser Zeit. Ablehnen kostet nichts.</RimWard.Setting.rw.triageHours.Desc>
   <RimWard.Setting.rw.contracts>Verletzte Besucher auf der Karte behandeln (Verträge)</RimWard.Setting.rw.contracts>
   <RimWard.Setting.rw.contracts.Desc>Werden Besucher, Händler oder Verbündete auf deiner Karte verletzt, bieten sie Geld für eine Behandlung.</RimWard.Setting.rw.contracts.Desc>
+  <RimWard.SettingCat.Who>Wen</RimWard.SettingCat.Who>
+  <RimWard.Setting.rw.rescue.colonists>Niedergestreckte Kolonisten und Sklaven retten</RimWard.Setting.rw.rescue.colonists>
+  <RimWard.Setting.rw.rescue.colonists.Desc>Wer Arzt-Arbeit eingeschaltet hat, lässt fallen, was er gerade tut, egal mit welcher Priorität, und trägt den niedergestreckten Kolonisten oder Sklaven ins Bett.</RimWard.Setting.rw.rescue.colonists.Desc>
+  <RimWard.Setting.rw.rescue.guests>Gäste, Verbündete und Patienten</RimWard.Setting.rw.rescue.guests>
+  <RimWard.Setting.rw.rescue.guests.Desc>Niedergestreckte Gäste, Besucher, verbündete Soldaten und Krankenhauspatienten werden gerettet wie die eigenen Leute. Nötig, damit die Rettung des Krankenhauses selbst funktioniert.</RimWard.Setting.rw.rescue.guests.Desc>
+  <RimWard.Setting.rw.rescue.prisoners>Gefangene (in ein Gefangenenbett)</RimWard.Setting.rw.rescue.prisoners>
+  <RimWard.Setting.rw.rescue.prisoners.Desc>Niedergestreckte Gefangene kommen in ein Gefängnisbett, solange der Raum sicher ist.</RimWard.Setting.rw.rescue.prisoners.Desc>
+  <RimWard.Setting.rw.rescue.enemies>Niedergestreckte Feinde gefangen nehmen</RimWard.Setting.rw.rescue.enemies>
+  <RimWard.Setting.rw.rescue.enemies.Desc>Ein niedergestreckter Feind wird gefangen genommen und in ein Gefangenenbett gebracht, aber nur, wenn im Umkreis von 40 Feldern kein anderer Feind steht und ein freies Gefangenenbett da ist.</RimWard.Setting.rw.rescue.enemies.Desc>
+  <RimWard.Setting.rw.rescue.animals>Kolonietiere</RimWard.Setting.rw.rescue.animals>
+  <RimWard.Setting.rw.rescue.animals.Desc>Niedergestreckte Tiere deiner Kolonie werden ebenfalls gerettet und versorgt.</RimWard.Setting.rw.rescue.animals.Desc>
+  <RimWard.SettingCat.Doctors>Ärzte</RimWard.SettingCat.Doctors>
+  <RimWard.Setting.rw.rescue.interrupt>Was Ärzte für eine Rettung liegen lassen</RimWard.Setting.rw.rescue.interrupt>
+  <RimWard.Setting.rw.rescue.interrupt.Desc>Nur Untätige: niemand wird unterbrochen. Beiläufige Arbeit (Standard): alles außer Operationen, Rettungen und Versorgung, deinen Befehlen und Schlaf. Alles außer Operationen: auch deine Befehle, wenn der Fall kritisch ist.</RimWard.Setting.rw.rescue.interrupt.Desc>
+  <RimWard.Setting.rw.rescue.drafted>Einberufene Kolonisten helfen auch</RimWard.Setting.rw.rescue.drafted>
+  <RimWard.Setting.rw.rescue.drafted.Desc>Aus: Ein einberufener Kolonist bleibt an der Front.</RimWard.Setting.rw.rescue.drafted.Desc>
+  <RimWard.Setting.rw.rescue.wake>Schlafende Ärzte bei kritischen Fällen wecken</RimWard.Setting.rw.rescue.wake>
+  <RimWard.Setting.rw.rescue.wake.Desc>Ein schlafender Arzt wird nur geweckt, wenn der Patient innerhalb der unten genannten kritischen Zeit verbluten würde.</RimWard.Setting.rw.rescue.wake.Desc>
+  <RimWard.Setting.rw.rescue.leaveArea>Ärzte dürfen ihr erlaubtes Gebiet verlassen</RimWard.Setting.rw.rescue.leaveArea>
+  <RimWard.Setting.rw.rescue.leaveArea.Desc>Ein auf das Heimatgebiet beschränkter Arzt geht trotzdem zu jemandem, der außerhalb zu Boden gegangen ist.</RimWard.Setting.rw.rescue.leaveArea.Desc>
+  <RimWard.Setting.rw.rescue.maxConcurrent>Höchstens so viele Ärzte gleichzeitig</RimWard.Setting.rw.rescue.maxConcurrent>
+  <RimWard.Setting.rw.rescue.maxConcurrent.Desc>Damit ein Massenunfall nicht die ganze Kolonie bindet. 0 = keine Grenze.</RimWard.Setting.rw.rescue.maxConcurrent.Desc>
+  <RimWard.SettingCat.Danger>Gefahr</RimWard.SettingCat.Danger>
+  <RimWard.Setting.rw.rescue.danger>Zurückhalten, wenn ein Feind näher ist als (Felder)</RimWard.Setting.rw.rescue.danger>
+  <RimWard.Setting.rw.rescue.danger.Desc>Die 25 Felder des Originalspiels. Die Rettung beginnt in dem Moment, in dem der Feind weg ist, nicht erst, wenn zufällig ein Arzt frei ist. 0 = nie zurückhalten, die Ärzte laufen dann mitten ins Gefecht.</RimWard.Setting.rw.rescue.danger.Desc>
+  <RimWard.SettingCat.Treatment>Behandlung</RimWard.SettingCat.Treatment>
+  <RimWard.Setting.rw.rescue.tendFirst>Erst dort versorgen, wo sie liegen, wenn sie vorm Bett verbluten würden</RimWard.Setting.rw.rescue.tendFirst>
+  <RimWard.Setting.rw.rescue.tendFirst.Desc>Wer verbluten würde, bevor er im Bett ankommt, wird zuerst am Boden versorgt und dann getragen.</RimWard.Setting.rw.rescue.tendFirst.Desc>
+  <RimWard.Setting.rw.rescue.criticalHours>Kritisch = verblutet innerhalb von (Stunden)</RimWard.Setting.rw.rescue.criticalHours>
+  <RimWard.Setting.rw.rescue.criticalHours.Desc>Kritische Fälle dürfen schlafende Ärzte wecken und kommen ins nächste medizinische Bett statt ins beste. Die Dringlichkeitsgrenze des Originalspiels liegt bei 18 Stunden.</RimWard.Setting.rw.rescue.criticalHours.Desc>
+  <RimWard.Setting.rw.rescue.tendAfter>Versorgung gleich nach dem Zubettbringen anordnen</RimWard.Setting.rw.rescue.tendAfter>
+  <RimWard.Setting.rw.rescue.tendAfter.Desc>Sobald der Patient im Bett liegt, versorgt ihn der nächste freie Arzt sofort, statt auf die Arbeitsprioritäten zu warten.</RimWard.Setting.rw.rescue.tendAfter.Desc>
+  <RimWard.Setting.rw.rescue.noBed>Kein freies Bett</RimWard.Setting.rw.rescue.noBed>
+  <RimWard.Setting.rw.rescue.noBed.Desc>Dort versorgen, wo sie liegen (Standard): die Wunden werden am Boden behandelt, eine Meldung sagt, dass das Bett fehlt. Warten: nichts passiert, bis ein Bett frei ist.</RimWard.Setting.rw.rescue.noBed.Desc>
   <RimWard.SettingCat.Operations>Operationen</RimWard.SettingCat.Operations>
   <RimWard.Setting.rw.autoRetry>Misslungene Operationen wiederholen</RimWard.Setting.rw.autoRetry>
   <RimWard.Setting.rw.autoRetry.Desc>Eine verpfuschte Operation wird erneut versucht, statt den Patienten ungeheilt heimzuschicken.</RimWard.Setting.rw.autoRetry.Desc>
@@ -101,6 +137,8 @@
   <RimWard.Setting.rw.noFaultDoomed>Keine Strafe bei Tod kurz nach Ankunft</RimWard.Setting.rw.noFaultDoomed>
   <RimWard.Setting.rw.noFaultDoomed.Desc>Ein Patient, der in der ersten Stunde nach der Ankunft stirbt, war nicht mehr zu retten.</RimWard.Setting.rw.noFaultDoomed.Desc>
   <RimWard.SettingCat.Beds>Betten</RimWard.SettingCat.Beds>
+  <RimWard.Setting.rw.rescue.reserveBeds>Betten für Kolonisten freihalten (Patientenaufnahme)</RimWard.Setting.rw.rescue.reserveBeds>
+  <RimWard.Setting.rw.rescue.reserveBeds.Desc>Patientenankünfte und Angebote lassen so viele Krankenhausbetten leer, damit ein niedergestreckter Kolonist immer eins findet. Nie mehr als die Hälfte der Betten.</RimWard.Setting.rw.rescue.reserveBeds.Desc>
   <RimWard.Setting.rw.combinedBedButton>Ein gemeinsamer Bettknopf</RimWard.Setting.rw.combinedBedButton>
   <RimWard.Setting.rw.combinedBedButton.Desc>Ein Knopf „Nutzung: Kolonist / Gast / Patient / Operationspatient“ statt einzelner Krankenhaus-, Operations- und Gastbett-Schalter. Braucht eine Hearth-&amp;-Harbor-Version mit dem Auswahl-Protokoll.</RimWard.Setting.rw.combinedBedButton.Desc>
   <RimWard.SettingCat.Leisure>Freizeit</RimWard.SettingCat.Leisure>

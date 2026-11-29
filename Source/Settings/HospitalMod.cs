@@ -94,11 +94,13 @@ namespace RimWard
 
         protected override void OnGameLoaded(bool joinedExistingSave)
         {
+            EmergencyRescue.Reset();
             foreach (Map m in Find.Maps) HospitalMap.For(m)?.AfterLoad();
         }
 
         protected override void OnTick(int ticksGame)
         {
+            if (ticksGame % 30 == 0 || EmergencyRescue.Pending) EmergencyRescue.TickAll();
             if (ticksGame % 42 != 0 && ticksGame % 250 != 0) return;
             List<Map> maps = Find.Maps;
             for (int i = 0; i < maps.Count; i++)
@@ -115,6 +117,8 @@ namespace RimWard
             r.Section(Sections.Intake, "Patient intake",
                 "Patients arrive by drop pod while the hospital is open. Off: nobody new comes and no contracts are offered; patients already here are treated and leave as usual.")
                 .WithRemoval(RemovalPrep.Run);
+            r.Section(Sections.Rescue, "Emergency rescue",
+                "Downed pawns are picked up and tended at once by the nearest free doctor, whatever the work priorities say. Off: vanilla rescue, which waits for a doctor with nothing better to do.");
             r.Section(Sections.Surgery, "Surgery cases",
                 "Some patients come for an operation your colony can do (a bionic, a cataract, a carcinoma). Off: no new surgery patients; operations already planned still happen.");
             r.Section(Sections.MassCasualties, "Mass casualties",
@@ -208,6 +212,50 @@ namespace RimWard
             r.Bool(Sections.Intake, Keys.Ambient, true, "Treat injured visitors on the map (contracts)",
                 "When visitors, traders or allies get hurt on your map, they offer to pay for treatment.")
                 .InGroup("Arrivals").Legacy("AmbientContractsEnabled");
+
+            // ---- Emergency rescue
+            r.Bool(Sections.Rescue, Keys.RescueColonists, true, "Rescue downed colonists and slaves",
+                "Whoever has Doctor work switched on drops what they are doing, whatever its priority, and carries the downed colonist or slave to a bed.")
+                .InGroup("Who");
+            r.Bool(Sections.Rescue, Keys.RescueGuests, true, "Guests, allies and patients",
+                "Downed guests, visitors, allied soldiers and hospital patients are rescued like your own people. Needed for the hospital's own rescue to work.")
+                .InGroup("Who");
+            r.Bool(Sections.Rescue, Keys.RescuePrisoners, true, "Prisoners (to a prisoner bed)",
+                "Downed prisoners are carried to a prison bed, as long as the room is secure.")
+                .InGroup("Who");
+            r.Bool(Sections.Rescue, Keys.RescueEnemies, false, "Capture downed enemies",
+                "A downed enemy is captured and taken to a prisoner bed, but only when no enemy is within 40 cells of them and a free prisoner bed exists.")
+                .InGroup("Who");
+            r.Bool(Sections.Rescue, Keys.RescueAnimals, false, "Colony animals", "Downed animals of your colony are rescued and tended too.")
+                .InGroup("Who");
+            r.Enum(Sections.Rescue, Keys.RescueInterrupt, RescueInterrupt.Casual, "What doctors drop for a rescue",
+                "Idle only: nobody is interrupted. Casual (default): everything but operations, rescues and tending, orders you gave and sleep. All but surgery: also orders you gave, when the case is critical.")
+                .InGroup("Doctors");
+            r.Bool(Sections.Rescue, Keys.RescueDrafted, false, "Drafted colonists answer too", "Off: a drafted colonist stays on the line.")
+                .InGroup("Doctors");
+            r.Bool(Sections.Rescue, Keys.RescueWake, true, "Wake sleeping doctors for critical cases", "A doctor asleep is only woken when the patient would die of blood loss within the critical time below.")
+                .InGroup("Doctors");
+            r.Bool(Sections.Rescue, Keys.RescueLeaveArea, true, "Doctors may leave their allowed area", "A doctor restricted to the home area still goes to someone who went down outside it.")
+                .InGroup("Doctors");
+            r.Int(Sections.Rescue, Keys.RescueMaxConcurrent, 0, 0, 10, "At most this many doctors at once", "So a mass casualty does not pull the whole colony. 0 = no limit.")
+                .InGroup("Doctors");
+            r.Float(Sections.Rescue, Keys.RescueDanger, 25f, 0f, 60f, "Hold back when an enemy is within (cells)",
+                "Vanilla's 25 cells. The rescue starts the moment the enemy is gone, not when a doctor happens to be free. 0 = never hold back, doctors then run into the fight.")
+                .InGroup("Danger").WithStep(5f);
+            r.Bool(Sections.Rescue, Keys.RescueTendFirst, true, "Tend where they lie first when bleeding out before the bed",
+                "A patient who would bleed out before the carry is finished is tended on the floor first, then carried.")
+                .InGroup("Treatment");
+            r.Float(Sections.Rescue, Keys.RescueCriticalHours, 18f, 2f, 36f, "Critical = dies of blood loss within (hours)",
+                "Critical cases may wake sleeping doctors and go to the nearest medical bed instead of the best one. Vanilla's urgent limit is 18 hours.")
+                .InGroup("Treatment").WithStep(1f);
+            r.Bool(Sections.Rescue, Keys.RescueTendAfter, true, "Order tending right after tuck-in", "Once the patient lies in the bed, the nearest free doctor tends them at once instead of waiting for work priorities.")
+                .InGroup("Treatment");
+            r.Enum(Sections.Rescue, Keys.RescueNoBed, NoBedAction.TendWhereTheyLie, "No free bed",
+                "Tend where they lie (default): the wounds are treated on the floor, a message says the bed is missing. Wait: nothing is done until a bed is free.")
+                .InGroup("Treatment");
+            r.Int(Sections.Rescue, Keys.RescueReserveBeds, 1, 0, 3, "Keep beds free for colonists (patient intake)",
+                "Patient arrivals and offers leave this many hospital beds empty, so a downed colonist always finds one. Never more than half the beds.")
+                .InGroup("Beds");
 
             // ---- Surgery cases
             r.Bool(Sections.Surgery, Keys.AutoRetry, true, "Retry failed operations", "A botched operation is attempted again instead of sending the patient home uncured.")
@@ -331,6 +379,8 @@ namespace RimWard
                         yield return "  " + p.LabelShort + ": " + c.WhyStillHere(p);
                 }
             }
+            yield return EmergencyRescue.Summary();
+            foreach (string line in EmergencyRescue.Recent.Take(20)) yield return "  " + line;
             yield return "Caretaker fixes: " + string.Join(", ", Caretaker.Counts.Where(kv => kv.Value > 0).Select(kv => kv.Key + " " + kv.Value));
             foreach (string line in Caretaker.Recent.Take(20)) yield return "  " + line;
             Settings s = Settings;

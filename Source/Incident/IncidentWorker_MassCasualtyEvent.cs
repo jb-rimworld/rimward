@@ -38,7 +38,7 @@ namespace RimWard
             if (!IncidentHelper.CanSpawnPatient(map)) return false;
 
             // sized on FREE patient beds (occupied ones do not count), so the event never overfills the hospital
-            int free = component.FreeMedicalBeds();
+            int free = component.FreeForIntake();
             if (free <= 0) return false;
             if (parms.pawnCount <= 0) parms.pawnCount = free + Rand.Range(-free / 5, 1);
             parms.pawnCount = UnityEngine.Mathf.Clamp(parms.pawnCount, 1, free);
