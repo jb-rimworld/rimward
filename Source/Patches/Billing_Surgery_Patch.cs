@@ -33,6 +33,24 @@ namespace RimWard.Patches
         }
 
         [ThreadStatic] private static Context current;
+        // Vanilla destroys the ingredients (stackCount -> 0) in Toils_Recipe.ConsumeIngredients BEFORE it calls Notify_IterationCompleted:
+        // the stacks are copied here, just before they go.
+        [ThreadStatic] private static List<Thing> snapOwner;
+        [ThreadStatic] private static List<KeyValuePair<ThingDef, int>> snap;
+
+        [HarmonyPatch]
+        public static class SnapshotBeforeConsume
+        {
+            static System.Reflection.MethodBase TargetMethod() => AccessTools.Method(typeof(Verse.AI.Toils_Recipe), "ConsumeIngredients");
+            static bool Prepare() => TargetMethod() != null;
+
+            [HarmonyPrefix]
+            public static void Prefix(List<Thing> ingredients)
+            {
+                snapOwner = ingredients;
+                snap = ingredients?.Where(t => t?.def != null).Select(t => new KeyValuePair<ThingDef, int>(t.def, t.stackCount)).ToList();
+            }
+        }
 
         [HarmonyPatch(typeof(Bill_Medical), nameof(Bill_Medical.Notify_IterationCompleted))]
         public static class IterationCompleted
@@ -55,8 +73,12 @@ namespace RimWard.Patches
                     patient = patient,
                     violation = violation,
                     anesthetic = __instance.consumedMedicine != null ? new Dictionary<ThingDef, int>(__instance.consumedMedicine) : null,
-                    ingredients = ingredients?.Where(t => t?.def != null).Select(t => new KeyValuePair<ThingDef, int>(t.def, t.stackCount)).ToList()
+                    ingredients = (snap != null && ReferenceEquals(snapOwner, ingredients))
+                        ? snap
+                        : ingredients?.Where(t => t?.def != null).Select(t => new KeyValuePair<ThingDef, int>(t.def, t.stackCount)).ToList()
                 };
+                snapOwner = null;
+                snap = null;
             }
 
             [HarmonyPostfix]
@@ -95,19 +117,22 @@ namespace RimWard.Patches
 
             float medicine = 0f, parts = 0f;
             Thing firstMedicine = null;
+            // medicine per def: what the ingredient list held and what the bill counted while it was consumed overlap (the same
+            // stacks), so the larger count wins instead of adding both
+            Dictionary<ThingDef, int> medCounts = new Dictionary<ThingDef, int>();
             if (ctx.ingredients != null)
             {
                 foreach (KeyValuePair<ThingDef, int> kv in ctx.ingredients)
                 {
-                    float v = kv.Key.BaseMarketValue * kv.Value;
-                    if (kv.Key.IsMedicine) medicine += v;
-                    else parts += v;
+                    if (kv.Key.IsMedicine) { medCounts.TryGetValue(kv.Key, out int n); medCounts[kv.Key] = n + kv.Value; }
+                    else parts += kv.Key.BaseMarketValue * kv.Value;
                 }
             }
             if (ingredients != null) firstMedicine = ingredients.FirstOrDefault(t => t?.def != null && t.def.IsMedicine);
             if (ctx.anesthetic != null)
                 foreach (KeyValuePair<ThingDef, int> kv in ctx.anesthetic)
-                    if (kv.Key != null) medicine += kv.Key.BaseMarketValue * kv.Value;
+                    if (kv.Key != null) { medCounts.TryGetValue(kv.Key, out int n); medCounts[kv.Key] = Mathf.Max(n, kv.Value); }
+            foreach (KeyValuePair<ThingDef, int> kv in medCounts) medicine += kv.Key.BaseMarketValue * kv.Value;
             medicine = Mathf.Clamp(medicine, 0f, 16000f);
             parts = Mathf.Clamp(parts, 0f, 16000f);
 
