@@ -159,3 +159,11 @@ and rebuilt the rest. Full source is available; do with it what the GPL lets you
 *Side effects of running a frontier hospital may include: wealth, fame, goodwill, sudden goodwill
 loss, mild war crimes, and the persistent feeling that the storyteller is sending you these people
 on purpose. Anesthesia not included.*
+
+<!-- github-only:start · shown on GitHub only; the release tools strip this block from the Workshop package -->
+## Support
+
+[![Like the mods? Feed the modder.](https://mods.jberger.de/kofi.png)](https://ko-fi.com/jbmods)
+
+The mods are free and stay free. The tip jar is optional: [ko-fi.com/jbmods](https://ko-fi.com/jbmods). Missing a feature or a whole mod? [Commissions are open](https://ko-fi.com/jbmods/commissions), and whatever gets built is released for everyone.
+<!-- github-only:end -->
