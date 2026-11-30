@@ -589,10 +589,11 @@ namespace RimWard.Tests
             int gw = p.Faction.PlayerGoodwill;
             d.ImpossibleSinceTick = RwT.Now - 2 * span - 1;
             int silver0 = RwT.SilverOnMap(map);
-            Invoice est = Invoice.Build(p, d, DischargeReason.Estimate);
+            // the pay is for the work done so far: an operation nobody did is not billed (the Estimate reason adds a forecast since 2.1.1)
+            Invoice est = Invoice.Build(p, d, DischargeReason.TreatmentImpossible);
             yield return 260;
             t.Check(d.Dismissed && d.PaidOnDischarge, "without an answer the patient is discharged after 2 × " + RwT.S.ImpossibleTreatmentHours + " h");
-            int paid = RwT.SilverOnMap(map) - silver0, expect = Mathf.FloorToInt(est.total * RwT.S.EarlyDischargePayFraction);
+            int paid = RwT.SilverOnMap(map) - silver0, expect = Mathf.FloorToInt(est.total);
             t.Check(Math.Abs(paid - expect) <= 1, "partial pay (" + paid + ", expected " + expect + ")");
             t.Check(p.Faction.PlayerGoodwill == gw, "no goodwill change");
             foreach (var kv in prio) kv.Key.workSettings?.SetPriority(WorkTypeDefOf.Doctor, kv.Value);

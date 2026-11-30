@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.1 (2026-11-30)
+- Surgery offers now show a real estimated payment (operation fee, the part and the medicine) instead of 0. The final bill also charges the installed part, such as a bionic arm, at its value instead of only the medicine, and it matches the estimate. Plague cases that retry keep their admission fee. Thanks to Zero for the report.
+
 ## 2.1.0 (2026-11-29)
 - New: emergency rescue. Downed colonists and slaves, guests, allies, hospital patients and prisoners are no longer left to vanilla's rescue, which waits for a doctor with nothing better to do. The nearest fit doctor (anyone with Doctor work on, whatever the priority) carries them to a bed at once.
 - A patient who would bleed out before the carry is finished is tended where they lie first, then carried. Once in bed, the nearest free doctor tends them right away.
