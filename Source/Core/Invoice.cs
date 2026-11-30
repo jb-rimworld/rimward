@@ -82,6 +82,13 @@ namespace RimWard
             if (data == null) return inv;
             data.EnsureLines(false);
             foreach (InvoiceLine l in data.Lines) inv.lines.Add(new InvoiceLine { kind = l.kind, detail = l.detail, amount = l.amount, tick = l.tick });
+            // An operation that has not happened yet has no lines: an estimate adds what it will cost (in the copy only, never the real bill).
+            if (reason == DischargeReason.Estimate && data.HasPendingSurgeryBill && data.CureRecipe != null
+                && !data.Lines.Any(l => l.kind == InvoiceLineKind.Surgery))
+            {
+                MedicalCareCategory care = (pawn?.MapHeld != null ? HospitalMap.For(pawn.MapHeld) : null)?.Policy?.medCare ?? HospitalMap.MedCareForOffers();
+                inv.lines.AddRange(RimWard.Utilities.SurgeryUtility.Forecast(data, care));
+            }
             inv.subtotal = inv.lines.Sum(l => l.amount);
 
             Settings s = HospitalMod.Settings;

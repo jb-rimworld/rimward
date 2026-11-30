@@ -137,10 +137,7 @@ namespace RimWard.Utilities
                     lowered += 0.1f;
                 }
             }
-            if (!retry)
-            {
-                patientData.Bill = 10f;
-            }
+            patientData.Bill = 10f;
             patientData.Diagnosis = hediff.Label;
             patientData.Cure = "CureDisease".Translate();
         }

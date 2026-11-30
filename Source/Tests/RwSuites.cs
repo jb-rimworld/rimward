@@ -6,6 +6,7 @@
 // RimWard's in-game suites (rw.*), the 20 checks owed by the logic wave (handoff/RimWard.md section 4) plus the area switches.
 // Compiled only with -p:JBTests=true (jbmod test builds); never part of a release DLL.
 using System;
+using HarmonyLib;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -168,6 +169,7 @@ namespace RimWard.Tests
                 int est = Invoice.Build(surgeryOffer.pawn, surgeryOffer.data, DischargeReason.Estimate).TotalSilver;
                 string stockWord = "RimWard.Offer.UsesStock".Translate("§", "§").ToString().Split('§')[0].Trim();
                 t.Check(letter != null, "the offer has its letter");
+                t.Check(est > 0, "the surgery offer's estimate is not 0 (" + est + ")");
                 t.Check(text.Contains(est.ToString()), "the letter shows the estimate (" + est + ")");
                 t.Check(stockWord.Length > 0 && text.Contains(stockWord), "the letter says what the operation uses from your stock");
 
@@ -322,14 +324,44 @@ namespace RimWard.Tests
             // operation through the method every operation passes (Bill_Medical.Notify_IterationCompleted), forced success
             if (!MakeArmCase(p, d, out Bill_Medical armBill, out Thing arm)) { t.Check(false, "an arm operation could be set up"); RwT.CleanUp(map); yield break; }
             Test_ForceSurgeryOutcome.Force = ForcedOutcome.Success;
-            // ingredients as the job hands them over: single, unspawned things (a placed stack could merge with stock)
-            Thing oneMed = ThingMaker.MakeThing(ThingDefOf.MedicineIndustrial);
+            // ingredients as the job hands them over: single, unspawned things (a placed stack could merge with stock). The medicine is herbal
+            // and the policy allows nothing better, so the forecast (cheapest allowed medicine) and the real bill use the same medicine.
+            MedicalCareCategory oldCare = comp.Policy.medCare;
+            comp.Policy.medCare = MedicalCareCategory.HerbalOrWorse;
+            ThingDef herbal = DefDatabase<ThingDef>.GetNamed("MedicineHerbal");
+            d.Lines.RemoveAll(l => l.kind == InvoiceLineKind.Surgery || l.kind == InvoiceLineKind.Materials);
+            int estBefore = Invoice.Build(p, d, DischargeReason.Estimate).TotalSilver;
+            float armValue = arm.def.BaseMarketValue;
+            t.Check(armValue > 900f, "a bionic arm is worth a plausible amount (" + armValue + ")");
+            float subBefore = Invoice.Build(p, d, DischargeReason.Estimate).subtotal;   // before the dial and room factors
+            t.Check(subBefore > armValue && estBefore > 0, "the offer estimate before the operation includes the part (subtotal " + subBefore.ToString("0") + " for a part worth " + armValue + ", total " + estBefore + ")");
+            t.Check(!d.Lines.Any(l => l.kind == InvoiceLineKind.Surgery), "the estimate adds no lines to the real bill");
+            // the real order of the job: vanilla destroys the ingredients (stack 0) BEFORE Notify_IterationCompleted
+            Thing oneMed = ThingMaker.MakeThing(herbal); oneMed.stackCount = 2;
             Thing oneArm = ThingMaker.MakeThing(arm.def);
-            armBill.Notify_IterationCompleted(doc, new List<Thing> { oneArm, oneMed });
+            var ings = new List<Thing> { oneArm, oneMed };
+            armBill.consumedMedicine = new Dictionary<ThingDef, int> { { herbal, 2 } };   // CalculateIngredients does this first
+            AccessTools.Method(typeof(Toils_Recipe), "ConsumeIngredients").Invoke(null, new object[] { ings, armBill.recipe, map });
+            t.Check(oneArm.stackCount == 0, "vanilla zeroed the part before the bill is told (as in the real job)");
+            armBill.Notify_IterationCompleted(doc, ings);
             Test_ForceSurgeryOutcome.Force = ForcedOutcome.None;
             t.Check(RwT.LinesOf(d, InvoiceLineKind.Surgery) == 1 && RwT.LinesOf(d, InvoiceLineKind.Materials) == 1, "a successful operation adds an Operation and a Materials line");
             float mat = d.Lines.Where(l => l.kind == InvoiceLineKind.Materials).Sum(l => l.amount);
-            t.Check(Mathf.Abs(mat - (oneArm.def.BaseMarketValue + oneMed.def.BaseMarketValue)) < 1f, "materials are billed at base value (" + mat.ToString("0") + ")");
+            float want = armValue + 2 * herbal.BaseMarketValue;
+            t.Check(Mathf.Abs(mat - want) < 1f, "materials = part + 2 medicine at base value (" + mat.ToString("0") + " of " + want.ToString("0") + ")");
+            d.HasPendingSurgeryBill = false;
+            int estAfter = Invoice.Build(p, d, DischargeReason.Estimate).TotalSilver;
+            t.Check(Mathf.Abs(estBefore - estAfter) <= Mathf.Max(1, estAfter / 50), "offer estimate " + estBefore + " == bill after the operation " + estAfter);
+            // a recipe that uses nothing from stock (or a part the patient brings): fee only, estimate and bill agree
+            RecipeDef bare = DefDatabase<RecipeDef>.AllDefsListForReading.FirstOrDefault(r => r.ingredients == null || r.ingredients.Count == 0);
+            if (bare != null)
+            {
+                PatientData fake = new PatientData { CureRecipe = bare, HasPendingSurgeryBill = true, Type = PatientType.Surgery };
+                var fl = SurgeryUtility.Forecast(fake, comp.Policy.medCare);
+                t.Check(!fl.Any(l => l.kind == InvoiceLineKind.Materials), "a recipe without ingredients forecasts no materials (" + bare.defName + ")");
+                t.Check(fl.Sum(l => l.amount) <= RimWard.Patches.Billing_Surgery_Patch.SurgeryFee(bare) + 0.01f, "and only its fee");
+            }
+            comp.Policy.medCare = oldCare;
             t.Check(HospitalMap.CureAchieved(p, d), "the arm is installed (cure achieved)");
 
             // ---- case 6: the Bill column one tick before == invoice total == silver dropped
@@ -462,6 +494,7 @@ namespace RimWard.Tests
             bool cured = HospitalMap.CureAchieved(p, d);
             t.Check(cured, "a colonist installed the bionic arm by the normal surgery job");
             t.Check(RwT.LinesOf(d, InvoiceLineKind.Surgery) == 1 && RwT.LinesOf(d, InvoiceLineKind.Materials) == 1, "the real operation billed fee and materials");
+            t.Check(d.Lines.Where(l => l.kind == InvoiceLineKind.Materials).Sum(l => l.amount) >= arm.def.BaseMarketValue, "the real operation billed the part itself, not just the medicine");
             if (!cured) { RwT.CleanUp(map); yield break; }   // no discharge to wait for; never leave beds behind for the next suite
             int silver0 = RwT.SilverOnMap(map);
             int due = Invoice.Build(p, d, DischargeReason.Estimate).TotalSilver;

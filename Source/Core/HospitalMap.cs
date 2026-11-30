@@ -425,6 +425,14 @@ namespace RimWard
             Find.LetterStack.ReceiveLetter(letter);
         }
 
+        /// <summary>Medicine level the offers are priced with (the hospital policy of the current map).</summary>
+        internal static MedicalCareCategory MedCareForOffers()
+        {
+            Map m = Find.CurrentMap;
+            HospitalMap h = m != null ? HospitalMap.For(m) : null;
+            return h?.Policy?.medCare ?? MedicalCareCategory.Best;
+        }
+
         /// <summary>"Uses from your stock: ..." for a surgery case (the ingredients the operation consumes and their value).</summary>
         internal static string OfferStockNote(PatientData data)
         {
@@ -432,13 +440,11 @@ namespace RimWard
             if (r?.ingredients == null || r.ingredients.Count == 0) return null;
             List<string> parts = new List<string>();
             float value = 0f;
-            foreach (IngredientCount ic in r.ingredients)
+            foreach (KeyValuePair<ThingDef, float> kv in SurgeryUtility.ExpectedIngredients(r, MedCareForOffers()))
             {
-                ThingDef d = ic.IsFixedIngredient ? ic.FixedIngredient : ic.filter?.AllowedThingDefs?.OrderBy(x => x.BaseMarketValue).FirstOrDefault();
-                if (d == null) continue;
-                float n = ic.GetBaseCount();
-                parts.Add(n > 1f ? d.label + " x" + n : d.label);
-                value += d.BaseMarketValue * n;
+                float n = kv.Value;
+                parts.Add(n > 1f ? kv.Key.label + " x" + n : kv.Key.label);
+                value += kv.Key.BaseMarketValue * n;
             }
             if (parts.Count == 0) return null;
             return "RimWard.Offer.UsesStock".Translate(string.Join(", ", parts), value.ToStringMoney());

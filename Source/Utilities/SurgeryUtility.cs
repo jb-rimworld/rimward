@@ -87,6 +87,51 @@ namespace RimWard.Utilities
         }
 
         /// <summary>
+        /// What one operation will use up, per ingredient slot: the def (fixed one, else the cheapest allowed; medicine the patient's
+        /// medicine level allows), its count and so its base value. Shared by the offer letter and the estimate so they cannot drift apart.
+        /// </summary>
+        public static List<KeyValuePair<ThingDef, float>> ExpectedIngredients(RecipeDef recipe, MedicalCareCategory care)
+        {
+            List<KeyValuePair<ThingDef, float>> list = new List<KeyValuePair<ThingDef, float>>();
+            if (recipe?.ingredients == null) return list;
+            foreach (IngredientCount ic in recipe.ingredients)
+            {
+                if (ic == null) continue;
+                ThingDef d = null;
+                if (ic.IsFixedIngredient) d = ic.FixedIngredient;
+                else if (ic.filter != null)
+                {
+                    IEnumerable<ThingDef> allowed = ic.filter.AllowedThingDefs;
+                    d = allowed.Where(x => !x.IsMedicine || care.AllowsMedicine(x)).OrderBy(x => x.BaseMarketValue).FirstOrDefault()
+                        ?? allowed.OrderBy(x => x.BaseMarketValue).FirstOrDefault();
+                }
+                if (d == null) continue;
+                list.Add(new KeyValuePair<ThingDef, float>(d, ic.GetBaseCount()));
+            }
+            return list;
+        }
+
+        /// <summary>The lines a pending operation will add to the bill (fee, part and medicine at base value, critical-case fee). Only for estimates.</summary>
+        public static List<InvoiceLine> Forecast(PatientData data, MedicalCareCategory care)
+        {
+            List<InvoiceLine> lines = new List<InvoiceLine>();
+            RecipeDef recipe = data?.CureRecipe;
+            if (recipe == null) return lines;
+            float fee = RimWard.Patches.Billing_Surgery_Patch.SurgeryFee(recipe);
+            if (fee > 0f) lines.Add(new InvoiceLine { kind = InvoiceLineKind.Surgery, detail = recipe.label, amount = fee });
+            float mat = 0f;
+            foreach (KeyValuePair<ThingDef, float> kv in ExpectedIngredients(recipe, care)) mat += kv.Key.BaseMarketValue * kv.Value;
+            mat = UnityEngine.Mathf.Clamp(mat, 0f, 32000f);
+            if (mat > 0f) lines.Add(new InvoiceLine { kind = InvoiceLineKind.Materials, detail = recipe.label, amount = mat });
+            if (data.CriticalCase && recipe == CriticalCase.Recipe)
+            {
+                float cf = CriticalCase.Fee();
+                if (cf > 0f) lines.Add(new InvoiceLine { kind = InvoiceLineKind.CriticalCase, detail = recipe.label, amount = cf });
+            }
+            return lines;
+        }
+
+        /// <summary>
         /// The operation needs medicine, but none in stock is allowed by the patient's medicine level (hospital policy): the doctors would
         /// never start it. Returns the level's label then, else null. (Vanilla's PotentiallyMissingIngredients ignores the medicine level.)
         /// </summary>
