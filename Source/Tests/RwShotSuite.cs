@@ -119,6 +119,17 @@ namespace RimWard.Tests
             foreach (int y in Sh.Clip(t, "clip", 80, 3, i => { Cam.Size = Mathf.Lerp(5.6f, 4.2f, i / 79f); Cam.Apply(); })) yield return y;
             Sh.Pause();
             Cam.Off();
+            // the Hospital tab with the ward running: beds free, one fix button
+            Sh.RemoveBlood(map, room.ExpandedBy(8));
+            using (t.ScreenHeight(720))
+            {
+                TabT.Open("overview");
+                foreach (int y in Sh.Wait(6)) yield return y;
+                OverviewPage.Invalidate();
+                foreach (int y in Sh.Take(t, "tab_ward", 8)) yield return y;
+                TabT.Close();
+            }
+            Cam.Set(room.CenterCell, 5.2f, 0f, 0.4f);
 
             // ---- 4. an offer letter for an operation: the estimate, the parts it uses
             float modeBefore = RwT.K.Get(Keys.IntakeMode);
@@ -183,6 +194,7 @@ namespace RimWard.Tests
 
             // ---- 6. the settings window
             var k = HospitalMod.K;
+            RwT.K.Current.SetSection(Sections.Rescue, true);   // the default; the test kit switches it off
             using (t.ScreenHeight(720))
             foreach (var page in new[] { "overview", "section:" + Sections.Intake })
             {
