@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.2 (2026-12-14)
+- The emergency rescue no longer carries off a pawn who lies in an Anomaly psychic ritual on purpose (usually its target), which cancelled the ritual, and never pulls a doctor out of one. Thanks to AcetheSuperVillain for the report.
+
 ## 2.1.1 (2026-11-30)
 - Surgery offers now show a real estimated payment (operation fee, the part and the medicine) instead of 0. The final bill also charges the installed part, such as a bionic arm, at its value instead of only the medicine, and it matches the estimate. Plague cases that retry keep their admission fee. Thanks to Zero for the report.
 

@@ -21,6 +21,7 @@ namespace RimWard
         {
             if (p == null || !p.Spawned || p.Dead || !p.Downed) return RescueKind.None;
             if (!HealthAIUtility.WantsToBeRescued(p) || p.InBed()) return RescueKind.None;
+            if (HeldByRitual(p)) return RescueKind.None;
             Faction player = Faction.OfPlayer;
             if (p.RaceProps.Animal)
                 return s.RescueAnimals && p.Faction == player ? RescueKind.Animal : RescueKind.None;
@@ -33,6 +34,22 @@ namespace RimWard
             if (p.Faction != null && p.Faction.HostileTo(player)) return s.RescueEnemies ? RescueKind.Enemy : RescueKind.None;
             return RescueKind.None;
         }
+
+        /// <summary>
+        /// The pawn lies there on purpose: they belong to an Anomaly psychic ritual (its target, usually) or to any lord that keeps its duty while
+        /// they are down. Vanilla's own rescue check only knows the ideology rituals (LordJob_Ritual roles that allow downed pawns); carrying a
+        /// psychic ritual's target to bed cancels the ritual (Steam, AcetheSuperVillain, 11.12.2026).
+        /// </summary>
+        internal static bool HeldByRitual(Pawn p)
+        {
+            LordJob lj = p.GetLord()?.LordJob;
+            return lj != null && KeepsDownedMember(lj, p);
+        }
+
+        internal static bool KeepsDownedMember(LordJob lj, Pawn p) => lj is LordJob_PsychicRitual || lj.DutyActiveWhenDown(p);
+
+        /// <summary>A ritual or gathering lord a doctor is never pulled out of (ideology rituals, parties, Anomaly psychic rituals).</summary>
+        internal static bool IsRitualLord(LordJob lj) => lj is LordJob_Ritual || lj is LordJob_VoluntarilyJoinable || lj is LordJob_PsychicRitual;
 
         /// <summary>An awake, armed hostile pawn other than <paramref name="downedEnemy"/> within <paramref name="radius"/> cells of them (capturing is only for quiet moments).</summary>
         internal static bool OtherEnemyNear(Pawn downedEnemy, float radius)
@@ -100,7 +117,7 @@ namespace RimWard
         /// <summary>
         /// May the doctor be pulled off what they are doing? <paramref name="penalty"/> is the extra cost (ticks) the dispatcher adds
         /// for it: nothing for idle doctors, a little for casual jobs, much for sleepers. Never interrupted: rescues, tending,
-        /// operations, carrying a pawn, rituals, firefighting, jobs the game itself does not let the player interrupt.
+        /// operations, carrying a pawn, rituals (psychic ones too), firefighting, jobs the game itself does not let the player interrupt.
         /// </summary>
         internal static bool Interruptible(Pawn d, Settings s, bool critical, out int penalty)
         {
@@ -117,7 +134,7 @@ namespace RimWard
             if (!d.jobs.IsCurrentJobPlayerInterruptible() || jd.forceCompleteBeforeNextJob) return false;
             if (jd.defName == "BeatFire" || jd.defName == "Firefight") return false;
             Lord lord = d.GetLord();
-            if (lord != null && (lord.LordJob is LordJob_Ritual || lord.LordJob is LordJob_VoluntarilyJoinable)) return false;
+            if (lord != null && IsRitualLord(lord.LordJob)) return false;
             if (jd.isIdle || d.mindState.IsIdle) return !InDanger(d);                           // free: Wait, wandering, standing about (after all the never-interrupt checks)
             if (!d.Awake())
             {
