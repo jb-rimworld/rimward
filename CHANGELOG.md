@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.3 (2026-12-15)
+- Follow-up to the psychic ritual fix: with the emergency rescue on, vanilla's own rescue (idle doctors and the Rescue order) also leaves a downed ritual target where it lies, the same way vanilla already treats ideology rituals. A doctor in a ritual is never pulled out, not even in the moment between two jobs. Downed enemies in a hostile ritual can be captured again. Thanks to AcetheSuperVillain for the report.
+
 ## 2.1.2 (2026-12-14)
 - The emergency rescue no longer carries off a pawn who lies in an Anomaly psychic ritual on purpose (usually its target), which cancelled the ritual, and never pulls a doctor out of one. Thanks to AcetheSuperVillain for the report.
 

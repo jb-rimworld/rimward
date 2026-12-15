@@ -38,7 +38,7 @@ namespace RimWard
             Name = "RimWard",
             ShortId = "RW",
             KeyPrefix = "RimWard",
-            Version = "2.1.2",
+            Version = "2.1.3",
             PerSave = true,
             WorkshopId = "3819557978",
             Url = "https://github.com/jb-rimworld/rimward",

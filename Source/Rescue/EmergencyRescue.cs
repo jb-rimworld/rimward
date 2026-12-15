@@ -265,6 +265,27 @@ namespace RimWard
         }
     }
 
+    /// <summary>
+    /// Vanilla's own rescue (idle doctors, and the player's "Rescue" order) asks WantsToBeRescued, which only knows the ideology rituals.
+    /// With the emergency rescue on, a downed pawn held by one of the player's psychic rituals does not want rescuing either, exactly as
+    /// vanilla treats an ideology ritual's downed role. Section off: vanilla unchanged. Losing this patch brings back only vanilla's old gap.
+    /// </summary>
+    [HarmonyPatch(typeof(HealthAIUtility), nameof(HealthAIUtility.WantsToBeRescued))]
+    internal static class RitualRescuePatch
+    {
+        [HarmonyPostfix]
+        private static void Postfix(Pawn pawn, ref bool __result)
+        {
+            if (!__result) return;
+            try
+            {
+                Settings s = HospitalMod.Settings;
+                if (s != null && s.RescueOn && RescueCandidates.HeldByRitual(pawn)) __result = false;
+            }
+            catch { /* vanilla answer stands */ }
+        }
+    }
+
     /// <summary>Optional: a pawn that goes down asks for a scan at once instead of waiting for the next 30-tick beat. Losing this patch loses only that head start.</summary>
     [HarmonyPatch(typeof(Pawn_HealthTracker), "MakeDowned")]
     internal static class RescueKickPatch

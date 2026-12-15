@@ -42,8 +42,9 @@ namespace RimWard
         /// </summary>
         internal static bool HeldByRitual(Pawn p)
         {
-            LordJob lj = p.GetLord()?.LordJob;
-            return lj != null && KeepsDownedMember(lj, p);
+            Lord l = p?.GetLord();
+            // only the player's own lords: a downed cultist in a raid's ritual may still be captured
+            return l != null && l.faction == Faction.OfPlayer && l.LordJob != null && KeepsDownedMember(l.LordJob, p);
         }
 
         internal static bool KeepsDownedMember(LordJob lj, Pawn p) => lj is LordJob_PsychicRitual || lj.DutyActiveWhenDown(p);
@@ -122,6 +123,10 @@ namespace RimWard
         internal static bool Interruptible(Pawn d, Settings s, bool critical, out int penalty)
         {
             penalty = 0;
+            // never pull a doctor out of a ritual or off a carried pawn, even in the tick between two jobs
+            if (d.carryTracker?.CarriedThing is Pawn) return false;
+            Lord lord = d.GetLord();
+            if (lord != null && IsRitualLord(lord.LordJob)) return false;
             Job cj = d.CurJob;
             if (cj == null) return !InDanger(d);
             JobDef jd = cj.def;
@@ -130,11 +135,8 @@ namespace RimWard
             if (jd == JobDefOf.Rescue || jd == JobDefOf.TakeWoundedPrisonerToBed || jd == JobDefOf.Capture || jd == JobDefOf.TendPatient
                 || jd == JobDefOf.EscortPrisonerToBed || jd == JobDefOf.Arrest || jd == JobDefOf.Wait_Downed) return false;
             if (cj.bill is Bill_Medical || (cj.bill?.recipe?.IsSurgery ?? false)) return false;
-            if (d.carryTracker?.CarriedThing is Pawn) return false;
             if (!d.jobs.IsCurrentJobPlayerInterruptible() || jd.forceCompleteBeforeNextJob) return false;
             if (jd.defName == "BeatFire" || jd.defName == "Firefight") return false;
-            Lord lord = d.GetLord();
-            if (lord != null && IsRitualLord(lord.LordJob)) return false;
             if (jd.isIdle || d.mindState.IsIdle) return !InDanger(d);                           // free: Wait, wandering, standing about (after all the never-interrupt checks)
             if (!d.Awake())
             {

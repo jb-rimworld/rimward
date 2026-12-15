@@ -3,7 +3,7 @@
 // Hospital Fix And Tweak by assssssqwww). Licensed under the GNU General Public License version 3 (LICENSE);
 // full source: https://github.com/jb-rimworld/rimward
 #if JB_TESTS
-// rw.rescue.ritual (2.1.2): the emergency rescue leaves alone a downed pawn who belongs to a ritual on purpose (Anomaly psychic rituals, any
+// rw.rescue.ritual (2.1.2, vanilla route 2.1.3): the emergency rescue and vanilla rescue leave alone a downed pawn who belongs to a ritual on purpose (Anomaly psychic rituals, any
 // lord that keeps its duty while the pawn is down), and never pulls a doctor out of a psychic ritual. Steam, AcetheSuperVillain, 11.12.2026.
 // Compiled only with -p:JBTests=true; never part of a release DLL.
 using System.Collections.Generic;
@@ -11,6 +11,7 @@ using System.Runtime.Serialization;
 using JBFramework.Testing;
 using RimWorld;
 using Verse;
+using Verse.AI;
 using Verse.AI.Group;
 
 namespace RimWard.Tests
@@ -50,15 +51,16 @@ namespace RimWard.Tests
             RescueT.Begin(t, 1);
             Pawn doc = RescueT.Doctor(map, RescueT.At(map, 8, 0), 1);
             Pawn v = RescueT.Victim(map, RescueT.At(map, -8, 4), 0);
-            yield return 5;
+            // no tick may pass before the lord exists: a doctor sent in that gap would carry the target off and the test would lie
             t.Check(v != null && v.Downed, "the ritual target is down");
             Settings s = HospitalMod.Settings;
             t.Check(RescueCandidates.KindOf(v, s) == RescueKind.Colonist, "without a ritual the dispatcher would rescue them");
+            int before = EmergencyRescue.Dispatched;
             Lord lord = LordMaker.MakeNewLord(Faction.OfPlayer, new RwTestHoldDownedLordJob(), map, new List<Pawn> { v });
             yield return 5;
             t.Check(v.GetLord() == lord, "the target belongs to the ritual lord");
             t.Check(RescueCandidates.HeldByRitual(v) && RescueCandidates.KindOf(v, s) == RescueKind.None, "in the ritual: the dispatcher leaves them alone");
-            int before = EmergencyRescue.Dispatched;
+            t.Check(!HealthAIUtility.WantsToBeRescued(v), "in the ritual: vanilla's own rescue (idle doctors, Rescue order) does not want them either");
             int w = 0;
             bool rwCarried = false;
             while (w < 600)
@@ -67,11 +69,16 @@ namespace RimWard.Tests
                 if (EmergencyRescue.Dispatched != before) rwCarried = true;
             }
             t.Check(!rwCarried, "600 ticks: RimWard sent nobody for the ritual target (dispatched " + before + " -> " + EmergencyRescue.Dispatched + ")");
+            t.Check(v.Spawned && !v.InBed() && v.GetLord() == lord && !(doc.CurJobDef == JobDefOf.Rescue && doc.CurJob.targetA.Thing == v),
+                "600 ticks: nobody carried the target off, by any route; tending where they lie is fine (doctor: " + (doc.CurJobDef?.defName ?? "-") + ")");
             if (v.Spawned && v.GetLord() == lord) lord.RemovePawn(v);
-            // positive control in the same setup: out of the ritual the dispatcher sends a doctor (or the pawn is already in bed)
+            t.Check(HealthAIUtility.WantsToBeRescued(v), "out of the ritual: vanilla wants them rescued again");
+            // positive control in the same setup: out of the ritual the colonist is rescued again
             w = 0;
-            while (EmergencyRescue.Dispatched == before && !v.InBed() && w < 600) { yield return 10; w += 10; }
-            t.Check(EmergencyRescue.Dispatched > before || v.InBed(), "out of the ritual: RimWard rescues the downed colonist again (" + w + " ticks, dispatched " + before + " -> " + EmergencyRescue.Dispatched + ")");
+            // an idle doctor next to them may beat the 30-tick dispatcher through vanilla's own rescue: either way they must reach a bed
+            EmergencyRescue.Kick(map);
+            while (!v.InBed() && w < 3000) { yield return 30; w += 30; }
+            t.Check(v.InBed(), "out of the ritual: the downed colonist is rescued again (" + w + " ticks, RimWard dispatched " + before + " -> " + EmergencyRescue.Dispatched + ")");
             if (map.lordManager.lords.Contains(lord)) map.lordManager.RemoveLord(lord);
             RescueT.End(map);
         }
